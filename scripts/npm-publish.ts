@@ -108,8 +108,42 @@ function fail(message: string): never {
   throw new Error(message);
 }
 
-function parseCommand(argv: string[]): Command {
-  const command = argv[0];
+type ParsedArgs = {
+  readonly command: Command;
+  readonly tag?: string;
+};
+
+function parseCommand(argv: string[]): ParsedArgs {
+  let command: string | undefined;
+  let tag: string | undefined;
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--") {
+      continue;
+    }
+    if (arg === "--tag") {
+      tag = argv[i + 1];
+      if (!tag || tag.startsWith("-")) {
+        fail("Missing value for --tag.");
+      }
+      i += 1;
+      continue;
+    }
+    if (arg.startsWith("--tag=")) {
+      tag = arg.slice("--tag=".length);
+      if (!tag) {
+        fail("Missing value for --tag=.");
+      }
+      continue;
+    }
+    if (!command) {
+      command = arg;
+      continue;
+    }
+    fail(`Unexpected argument "${arg}".`);
+  }
+
   if (
     command === "check" ||
     command === "core" ||
@@ -119,7 +153,7 @@ function parseCommand(argv: string[]): Command {
     command === "vanilla" ||
     command === "all"
   ) {
-    return command;
+    return tag !== undefined ? { command, tag } : { command };
   }
   printHelp();
   fail(
@@ -127,6 +161,21 @@ function parseCommand(argv: string[]): Command {
       ? `Unknown command "${command}".`
       : "Missing command. Pass check, core, react, vue, svelte, vanilla, or all.",
   );
+}
+
+function resolvePublishTag(
+  version: string,
+  explicitTag?: string,
+): string | undefined {
+  if (explicitTag) {
+    return explicitTag;
+  }
+  const match = version.match(/^\d+\.\d+\.\d+-([0-9A-Za-z-]+)/);
+  if (!match) {
+    return undefined;
+  }
+  const firstSegment = match[1];
+  return /^\d+$/.test(firstSegment) ? "prerelease" : firstSegment;
 }
 
 function readJson(filePath: string): PackageJson {
@@ -364,13 +413,21 @@ function packCleanTarball(pkg: PackageConfig, destDir: string): string {
   }
 }
 
-function publishPackage(pkg: PackageConfig): void {
+function publishPackage(pkg: PackageConfig, explicitTag?: string): void {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "toggle-publish-"));
+  const version = pkg.manifest.version as string;
+  const tag = resolvePublishTag(version, explicitTag);
   try {
     const tarball = packCleanTarball(pkg, tempDir);
     runInherited(
       "npm",
-      ["publish", tarball, "--access", "public"],
+      [
+        "publish",
+        tarball,
+        "--access",
+        "public",
+        ...(tag !== undefined ? ["--tag", tag] : []),
+      ],
       PROJECT_ROOT,
     );
   } finally {
@@ -384,7 +441,7 @@ function logStep(current: number, total: number, message: string): void {
 
 function preparePackage(
   pkg: PackageConfig,
-  options: { publish: boolean },
+  options: { publish: boolean; tag?: string },
 ): void {
   const total = options.publish ? 4 : 3;
   const name = pkg.manifest.name as string;
@@ -409,12 +466,12 @@ function preparePackage(
   }
 
   logStep(4, total, `Publishing ${pkg.label} package`);
-  publishPackage(pkg);
+  publishPackage(pkg, options.tag);
   console.log(`\n${pkg.label} package published successfully.`);
 }
 
 function main(): void {
-  const command = parseCommand(process.argv.slice(2));
+  const { command, tag } = parseCommand(process.argv.slice(2));
   process.chdir(PROJECT_ROOT);
 
   const npmUser = checkNpmAuthentication();
@@ -434,7 +491,10 @@ function main(): void {
     for (const pkgMeta of PACKAGES) {
       const pkg = getPackageConfig(pkgMeta.id);
       try {
-        preparePackage(pkg, { publish: true });
+        preparePackage(pkg, {
+          publish: true,
+          ...(tag !== undefined ? { tag } : {}),
+        });
         published.push(`${pkg.manifest.name}@${pkg.manifest.version}`);
       } catch (error) {
         console.error("\n=== Publish summary ===");
@@ -457,7 +517,10 @@ function main(): void {
     return;
   }
 
-  preparePackage(getPackageConfig(command), { publish: true });
+  preparePackage(getPackageConfig(command), {
+    publish: true,
+    ...(tag !== undefined ? { tag } : {}),
+  });
 }
 
 try {
