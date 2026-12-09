@@ -1,0 +1,19 @@
+{
+  "note": "NQ14 nesting rows.",
+  "rows": [
+    {
+      "composition": "ToggleGroup > ToggleGroup",
+      "rule": "Nested ToggleGroup keeps its own arrow-key scope without moving ancestor focus",
+      "status": "covered",
+      "owner": "03",
+      "test": "packages/core/tests/dom/attach-toggle-group.test.ts :: nested ToggleGroup isolates arrow navigation from ancestor group"
+    },
+    {
+      "composition": "Form > Switch",
+      "rule": "Enter/Space on Switch inside <form> toggles without triggering form submit",
+      "status": "covered",
+      "owner": "02",
+      "test": "packages/core/tests/dom/attach-switch.test.ts :: Space, Enter, and click toggle once without submitting parent form"
+    }
+  ]
+}

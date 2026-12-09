@@ -1,0 +1,78 @@
+# @zealakit/toggle-vue
+
+[English](https://github.com/zealakit/toggle/blob/main/packages/vue/README.md) · [Tiếng Việt](https://github.com/zealakit/toggle/blob/main/packages/vue/README_VI.md) · [中文](https://github.com/zealakit/toggle/blob/main/packages/vue/README_CN.md)
+
+![Toggle cover](https://github.com/zealakit/toggle/blob/main/assets/images/toggle-cover.jpg?raw=true)
+
+> **Note**
+> Headless, accessible `Switch`, `ToggleButton`, and `ToggleGroup` primitives for Vue 3 (`defineComponent` + `h()`, zero `.vue` runtime compiler dependency).
+
+## Installation
+
+```bash
+npm install @zealakit/ui-engine @zealakit/toggle @zealakit/toggle-vue
+```
+
+## Quick Usage
+
+`<Switch />` automatically renders a default `[data-slot="switch-thumb"]` when no slot content is provided (pass `<SwitchThumb />` only when customizing the thumb). Bind state with `v-model:checked`, `v-model:pressed`, and `v-model:value`.
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import {
+  Switch,
+  ToggleButton,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@zealakit/toggle-vue";
+
+const notifications = ref(true);
+const pinned = ref(false);
+const view = ref<string | null>("board");
+</script>
+
+<template>
+  <Switch v-model:checked="notifications" aria-label="Notifications" />
+
+  <ToggleButton v-model:pressed="pinned">
+    {{ pinned ? "Pinned" : "Pin" }}
+  </ToggleButton>
+
+  <ToggleGroup
+    v-model:value="view"
+    type="single"
+    :deselectable="false"
+    aria-label="Workspace view"
+  >
+    <ToggleGroupItem value="list">List</ToggleGroupItem>
+    <ToggleGroupItem value="board">Board</ToggleGroupItem>
+    <ToggleGroupItem value="calendar">Calendar</ToggleGroupItem>
+  </ToggleGroup>
+</template>
+```
+
+## Form Integration
+
+Provide `name`, `value`, `required`, or `form` on `<Switch>` to emit a visually hidden `<input type="checkbox">` synced with `FormData`, native constraint validation (`checkValidity()`), and `form.reset()`.
+
+```vue
+<template>
+  <form @submit.prevent="onSubmit">
+    <Switch name="terms" value="accepted" required aria-label="Accept terms" />
+    <Switch name="digest" value="weekly" default-checked aria-label="Weekly digest" />
+    <button type="submit">Submit</button>
+    <button type="reset">Reset</button>
+  </form>
+</template>
+```
+
+## Styling with `data-*` Attributes
+
+| Slot (`data-slot`) | State & Interaction Attributes |
+| --- | --- |
+| `switch` | `data-state="checked" \| "unchecked"`, `data-checked`, `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-hovered`, `data-pressed`, `data-focus-visible` |
+| `switch-thumb` | `data-state="checked" \| "unchecked"`, `data-checked`, `data-disabled`, `data-readonly`, `data-invalid` |
+| `toggle` | `data-state="on" \| "off"`, `data-disabled`, `data-hovered`, `data-pressed`, `data-focus-visible` |
+| `toggle-group` | `data-orientation="horizontal" \| "vertical"`, `data-disabled` |
+| `toggle-group-item` | `data-state="on" \| "off"`, `data-orientation`, `data-value`, `data-disabled`, `data-hovered`, `data-pressed`, `data-focus-visible` |

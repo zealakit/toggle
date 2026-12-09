@@ -1,0 +1,73 @@
+# @zealakit/toggle-svelte
+
+[English](https://github.com/zealakit/toggle/blob/main/packages/svelte/README.md) · [Tiếng Việt](https://github.com/zealakit/toggle/blob/main/packages/svelte/README_VI.md) · [中文](https://github.com/zealakit/toggle/blob/main/packages/svelte/README_CN.md)
+
+![Toggle cover](https://github.com/zealakit/toggle/blob/main/assets/images/toggle-cover.jpg?raw=true)
+
+> **Note**
+> Các primitive `Switch`, `ToggleButton` và `ToggleGroup` headless, hỗ trợ truy cập đầy đủ, viết gốc cho Svelte 5 runes (`$state`, `$bindable`, `$derived`).
+
+## Installation
+
+```bash
+npm install @zealakit/ui-engine @zealakit/toggle @zealakit/toggle-svelte
+```
+
+## Quick Usage (Svelte 5 Runes)
+
+`<Switch />` tự động render `[data-slot="switch-thumb"]` mặc định khi bỏ qua `children` (chỉ truyền `<SwitchThumb />` khi muốn tùy biến). Liên kết trạng thái bằng `bind:checked`, `bind:pressed` và `bind:value`.
+
+```svelte
+<script lang="ts">
+  import {
+    Switch,
+    ToggleButton,
+    ToggleGroup,
+    ToggleGroupItem,
+  } from "@zealakit/toggle-svelte";
+
+  let notifications = $state(true);
+  let pinned = $state(false);
+  let view = $state<string | null>("board");
+</script>
+
+<Switch bind:checked={notifications} aria-label="Notifications" />
+
+<ToggleButton bind:pressed={pinned}>
+  {pinned ? "Pinned" : "Pin"}
+</ToggleButton>
+
+<ToggleGroup
+  type="single"
+  bind:value={view}
+  deselectable={false}
+  aria-label="Workspace view"
+>
+  <ToggleGroupItem value="list">List</ToggleGroupItem>
+  <ToggleGroupItem value="board">Board</ToggleGroupItem>
+  <ToggleGroupItem value="calendar">Calendar</ToggleGroupItem>
+</ToggleGroup>
+```
+
+## Form Integration
+
+Truyền `name`, `value`, `required` hoặc `form` cho `<Switch>` để render `<input type="checkbox">` ẩn đồng bộ với `FormData`, kiểm tra hợp lệ (`checkValidity()`) và `form.reset()`.
+
+```svelte
+<form onsubmit={handleSubmit}>
+  <Switch name="terms" value="accepted" required aria-label="Accept terms" />
+  <Switch name="digest" value="weekly" defaultChecked aria-label="Weekly digest" />
+  <button type="submit">Submit</button>
+  <button type="reset">Reset</button>
+</form>
+```
+
+## Styling with `data-*` Attributes
+
+| Slot (`data-slot`) | Thuộc tính trạng thái & tương tác |
+| --- | --- |
+| `switch` | `data-state="checked" \| "unchecked"`, `data-checked`, `data-disabled`, `data-readonly`, `data-required`, `data-invalid`, `data-hovered`, `data-pressed`, `data-focus-visible` |
+| `switch-thumb` | `data-state="checked" \| "unchecked"`, `data-checked`, `data-disabled`, `data-readonly`, `data-invalid` |
+| `toggle` | `data-state="on" \| "off"`, `data-disabled`, `data-hovered`, `data-pressed`, `data-focus-visible` |
+| `toggle-group` | `data-orientation="horizontal" \| "vertical"`, `data-disabled` |
+| `toggle-group-item` | `data-state="on" \| "off"`, `data-orientation`, `data-value`, `data-disabled`, `data-hovered`, `data-pressed`, `data-focus-visible` |

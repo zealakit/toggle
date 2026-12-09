@@ -1,0 +1,29 @@
+{
+  "note": "NQ11 hydration rows across all four adapters.",
+  "rows": [
+    {
+      "adapter": "react",
+      "behaviour": "Server render react markup, then hydrate: zero warnings and identical ids/aria",
+      "status": "covered",
+      "owner": "04"
+    },
+    {
+      "adapter": "vue",
+      "behaviour": "Server render vue markup, then hydrate: zero warnings and identical ids/aria",
+      "status": "covered",
+      "owner": "04"
+    },
+    {
+      "adapter": "svelte",
+      "behaviour": "Compile built svelte components for server target without DOM globals",
+      "status": "covered",
+      "owner": "04"
+    },
+    {
+      "adapter": "vanilla",
+      "behaviour": "Import the built entry with no window/document and create no page state",
+      "status": "covered",
+      "owner": "04"
+    }
+  ]
+}

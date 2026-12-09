@@ -1,0 +1,45 @@
+{
+  "note": "APG rows for @zealakit/toggle. status: covered | todo.",
+  "rows": [
+    {
+      "component": "switch",
+      "behaviour": "Switch exposes role=\"switch\" and aria-checked=\"true\"|\"false\"",
+      "keys": "Space",
+      "status": "covered",
+      "owner": "05",
+      "test": "packages/vanilla/tests/toggle.test.ts; packages/react/tests/toggle.test.ts; packages/vue/tests/toggle.test.ts; packages/svelte/tests/toggle.test.ts"
+    },
+    {
+      "component": "switch",
+      "behaviour": "Switch Enter/Space toggles once without submitting ancestor form; readOnly stays tabbable and submits FormData",
+      "keys": "Enter",
+      "status": "covered",
+      "owner": "05",
+      "test": "packages/core/tests/dom/attach-switch.test.ts :: Space, Enter, and click toggle once without submitting parent form"
+    },
+    {
+      "component": "switch",
+      "behaviour": "Switch required validation focuses button on invalid and form.reset() restores defaultChecked",
+      "keys": "—",
+      "status": "covered",
+      "owner": "05",
+      "test": "packages/core/tests/dom/attach-switch.test.ts :: FormData, readOnly preservation, constraint validation, and form.reset()"
+    },
+    {
+      "component": "toggle-button",
+      "behaviour": "ToggleButton exposes aria-pressed=\"true\"|\"false\" and separates data-state from transient data-pressed",
+      "keys": "Space",
+      "status": "covered",
+      "owner": "05",
+      "test": "packages/core/tests/dom/attach-toggle-button.test.ts; packages/react/tests/toggle.test.ts; packages/vue/tests/toggle.test.ts; packages/svelte/tests/toggle.test.ts"
+    },
+    {
+      "component": "toggle-group",
+      "behaviour": "ToggleGroup exposes role=\"group\", skips disabled items on arrow navigation, and supports single (deselectable/forced) & multiple",
+      "keys": "ArrowRight",
+      "status": "covered",
+      "owner": "05",
+      "test": "packages/core/tests/dom/attach-toggle-group.test.ts; packages/react/tests/toggle.test.ts; packages/vue/tests/toggle.test.ts; packages/svelte/tests/toggle.test.ts"
+    }
+  ]
+}

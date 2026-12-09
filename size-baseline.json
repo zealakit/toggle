@@ -1,0 +1,20 @@
+{
+  "note": "gzip bytes of each published entry (X31). Regenerate with --write.",
+  "packages": {
+    "@zealakit/toggle": {
+      "gzip": 10553
+    },
+    "@zealakit/toggle-react": {
+      "gzip": 2155
+    },
+    "@zealakit/toggle-svelte": {
+      "gzip": 399
+    },
+    "@zealakit/toggle-vanilla": {
+      "gzip": 3159
+    },
+    "@zealakit/toggle-vue": {
+      "gzip": 2248
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@zealakit/toggle-react-example",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "keywords": [
+    "toggle",
+    "switch",
+    "toggle-button",
+    "toggle-group",
+    "headless",
+    "accessibility",
+    "a11y",
+    "ui",
+    "zealakit",
+    "react",
+    "example"
+  ],
+  "author": "nqhed - Huy Ed. Nguyen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/toggle.git",
+    "directory": "examples/react"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/toggle-react": "workspace:*",
+    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.0.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
+  }
+}

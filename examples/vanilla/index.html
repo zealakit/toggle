@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@zealakit/toggle — Vanilla Example</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">@zealakit/toggle-vanilla</p>
+        <h1>Toggle Primitives Showcase</h1>
+        <p class="subtitle">
+          Zero-framework declarative <code>createToggle()</code> +
+          <code>initSwitch()</code> / <code>initToggleGroup()</code> styled
+          solely via <code>data-*</code> attributes.
+        </p>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <h2>1. Instant Settings Switch</h2>
+          <p class="caption">
+            Declarative on/off switch with live readout, plus read-only and
+            disabled states.
+          </p>
+
+          <div class="stack">
+            <label class="row" for="vn-sw-notifications">
+              <span>Desktop notifications</span>
+              <button
+                id="vn-sw-notifications"
+                type="button"
+                data-toggle-switch
+                data-default-checked="true"
+                data-announce="true"
+              >
+                <span data-slot="switch-thumb"></span>
+              </button>
+            </label>
+
+            <label class="row" for="vn-sw-readonly">
+              <span>Audit log (read-only)</span>
+              <button
+                id="vn-sw-readonly"
+                type="button"
+                data-toggle-switch
+                data-default-checked="true"
+                data-readonly="true"
+              >
+                <span data-slot="switch-thumb"></span>
+              </button>
+            </label>
+
+            <label class="row" for="vn-sw-disabled">
+              <span>Legacy sync (disabled)</span>
+              <button
+                id="vn-sw-disabled"
+                type="button"
+                data-toggle-switch
+                data-default-checked="true"
+                data-disabled="true"
+              >
+                <span data-slot="switch-thumb"></span>
+              </button>
+            </label>
+          </div>
+
+          <p class="readout">
+            Notifications: <strong id="vn-notifications-out">on</strong>
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>2. HTML Form Integration</h2>
+          <p class="caption">
+            Required constraint validation, hidden checkbox submission, and
+            native <code>form.reset()</code>.
+          </p>
+
+          <form id="vn-form" class="stack" novalidate>
+            <label class="row" for="vn-sw-terms">
+              <span>Accept terms (required)</span>
+              <button
+                id="vn-sw-terms"
+                type="button"
+                data-toggle-switch
+                data-name="terms"
+                data-value="accepted"
+                data-required="true"
+              >
+                <span data-slot="switch-thumb"></span>
+              </button>
+            </label>
+
+            <label class="row" for="vn-sw-digest">
+              <span>Weekly digest</span>
+              <button
+                id="vn-sw-digest"
+                type="button"
+                data-toggle-switch
+                data-name="digest"
+                data-value="weekly"
+                data-default-checked="true"
+              >
+                <span data-slot="switch-thumb"></span>
+              </button>
+            </label>
+
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Submit</button>
+              <button class="btn" type="reset">Reset</button>
+            </div>
+          </form>
+
+          <p class="readout" id="vn-form-out">
+            Submit or reset the form to inspect FormData.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>3. ToggleButton Toolbar</h2>
+          <p class="caption">
+            Persistent <code>data-state="on"|"off"</code> paired with transient
+            hover, press, and focus-visible attributes.
+          </p>
+
+          <div class="toolbar">
+            <button
+              type="button"
+              data-toggle-button
+              data-default-pressed="true"
+            >
+              Pin
+            </button>
+            <button type="button" data-toggle-button>Mute</button>
+            <button type="button" data-toggle-button>Save</button>
+            <button type="button" data-toggle-button data-disabled="true">
+              Locked
+            </button>
+          </div>
+
+          <p class="readout">
+            Inspect <code>data-state</code>, <code>data-hovered</code>, and
+            <code>data-pressed</code> in DevTools.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>4. ToggleGroup (Single Mode)</h2>
+          <p class="caption">
+            Forced active selection (<code>deselectable=false</code>) vs.
+            optional deselection (<code>deselectable=true</code>).
+          </p>
+
+          <div class="stack">
+            <div>
+              <p class="label">View Switcher (forced active)</p>
+              <div
+                id="vn-group-view"
+                data-toggle-group
+                data-type="single"
+                data-deselectable="false"
+                data-default-value="board"
+                aria-label="Workspace view"
+              >
+                <button type="button" data-toggle-group-item data-value="list">
+                  List
+                </button>
+                <button type="button" data-toggle-group-item data-value="board">
+                  Board
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="calendar"
+                >
+                  Calendar
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="label">Status Filter (deselectable)</p>
+              <div
+                id="vn-group-filter"
+                data-toggle-group
+                data-type="single"
+                data-deselectable="true"
+                data-default-value="active"
+                aria-label="Status filter"
+              >
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="active"
+                >
+                  Active
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="archived"
+                >
+                  Archived
+                </button>
+                <button type="button" data-toggle-group-item data-value="draft">
+                  Draft
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="readout">
+            View: <strong id="vn-view-out">board</strong> · Filter:
+            <strong id="vn-filter-out">active</strong>
+          </p>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header">
+            <div>
+              <h2>5. Multiple Selection &amp; Roving Navigation</h2>
+              <p class="caption">
+                Arrow keys skip disabled items; vertical group wraps at ends.
+              </p>
+            </div>
+            <button id="vn-dir-btn" class="btn" type="button">Dir: LTR</button>
+          </div>
+
+          <div id="vn-split" class="split" dir="ltr">
+            <div>
+              <p class="label">Text Formatting (multiple)</p>
+              <div
+                id="vn-group-formats"
+                data-toggle-group
+                data-type="multiple"
+                aria-label="Text formatting"
+              >
+                <button type="button" data-toggle-group-item data-value="bold">
+                  Bold
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="italic"
+                >
+                  Italic
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="underline"
+                  disabled
+                >
+                  Underline (disabled)
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="strike"
+                >
+                  Strike
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="label">Settings Rail (vertical + wrap)</p>
+              <div
+                id="vn-group-section"
+                data-toggle-group
+                data-type="single"
+                data-orientation="vertical"
+                data-wrap="true"
+                data-deselectable="false"
+                data-default-value="general"
+                aria-label="Settings section"
+              >
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="general"
+                >
+                  General
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="security"
+                >
+                  Security
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="billing"
+                  disabled
+                >
+                  Billing (disabled)
+                </button>
+                <button
+                  type="button"
+                  data-toggle-group-item
+                  data-value="tokens"
+                >
+                  API Tokens
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "name": "@zealakit/toggle",
+  "version": "1.0.0-beta.1",
+  "private": false,
+  "description": "Framework-free kernel for Zealakit Toggle: Switch, ToggleButton, and ToggleGroup state machines, value reducers, and prop getters.",
+  "keywords": [
+    "toggle",
+    "switch",
+    "toggle-button",
+    "toggle-group",
+    "headless",
+    "accessibility",
+    "a11y",
+    "ui",
+    "zealakit",
+    "core"
+  ],
+  "author": "nqhed - Huy Ed. Nguyen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/toggle.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/zealakit/toggle#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/toggle/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./attach": {
+      "types": "./dist/attach/index.d.ts",
+      "import": "./dist/attach/index.js",
+      "default": "./dist/attach/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "dependencies": {},
+  "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
+  },
+  "devDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "happy-dom": "^21.0.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit && tsc -p tsconfig.pure.json --noEmit",
+    "test": "pnpm build && node --test tests/*.test.ts && node --import ./tests/setup.ts --test tests/dom/*.test.ts",
+    "clean": "rm -rf dist",
+    "prepack": "pnpm run build"
+  }
+}
