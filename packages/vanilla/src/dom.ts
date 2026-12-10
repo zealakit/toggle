@@ -57,10 +57,7 @@ export function parseBoolAttr(el: Element, name: string): boolean | undefined {
   return true;
 }
 
-export function parseListAttr(
-  el: Element,
-  name: string,
-): string[] | undefined {
+export function parseListAttr(el: Element, name: string): string[] | undefined {
   const raw = el.getAttribute(name);
   if (raw === null) {
     return undefined;

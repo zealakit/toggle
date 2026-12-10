@@ -12,9 +12,11 @@ function syncButton(
   button.setAttribute("aria-pressed", props["aria-pressed"]);
   button.setAttribute("data-state", props["data-state"]);
   button.disabled = Boolean(props.disabled);
-  if (props["data-hovered"] !== undefined) button.setAttribute("data-hovered", "");
+  if (props["data-hovered"] !== undefined)
+    button.setAttribute("data-hovered", "");
   else button.removeAttribute("data-hovered");
-  if (props["data-pressed"] !== undefined) button.setAttribute("data-pressed", "");
+  if (props["data-pressed"] !== undefined)
+    button.setAttribute("data-pressed", "");
   else button.removeAttribute("data-pressed");
 }
 
@@ -48,7 +50,11 @@ describe("@zealakit/toggle attachToggleButton (DOM)", () => {
     assert.equal(button.getAttribute("data-pressed"), null);
 
     button.dispatchEvent(
-      new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }),
+      new KeyboardEvent("keydown", {
+        key: " ",
+        bubbles: true,
+        cancelable: true,
+      }),
     );
     assert.equal(button.getAttribute("data-pressed"), "");
     button.dispatchEvent(

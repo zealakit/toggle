@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
 import { createElement as h, useRef, useState } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { Switch, ToggleGroup, ToggleGroupItem } from "../dist/index.js";
 
 afterEach(() => {
@@ -60,7 +66,9 @@ describe("@zealakit/toggle-react hardening edge cases", () => {
     fireEvent.click(screen.getByRole("button", { name: "Proto" }));
     fireEvent.click(screen.getByRole("button", { name: "Special" }));
     assert.equal(
-      screen.getByRole("button", { name: "Proto" }).getAttribute("aria-pressed"),
+      screen
+        .getByRole("button", { name: "Proto" })
+        .getAttribute("aria-pressed"),
       "true",
     );
     assert.equal(
@@ -179,7 +187,10 @@ describe("@zealakit/toggle-react hardening edge cases", () => {
 
     // Submit with invalid state -> error shown, aria-invalid & data-invalid set, focus moved
     fireEvent.submit(form);
-    assert.equal(screen.getByRole("alert").textContent, "Terms consent is required");
+    assert.equal(
+      screen.getByRole("alert").textContent,
+      "Terms consent is required",
+    );
     assert.equal(termsSwitch.getAttribute("aria-invalid"), "true");
     assert.equal(termsSwitch.getAttribute("data-invalid"), "");
     assert.equal(document.activeElement, termsSwitch);

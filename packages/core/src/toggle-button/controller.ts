@@ -1,8 +1,4 @@
-import {
-  createControllable,
-  createStore,
-  type Store,
-} from "../store/index.js";
+import { createControllable, createStore, type Store } from "../store/index.js";
 import {
   resolveToggleButtonOptions,
   type ResolvedToggleButtonOptions,
@@ -12,14 +8,8 @@ import {
   getToggleButtonProps,
   type ToggleButtonProps,
 } from "./prop-getters.js";
-import {
-  toggleButtonReducer,
-  type ToggleButtonEvent,
-} from "./reducer.js";
-import {
-  createToggleButtonState,
-  type ToggleButtonState,
-} from "./state.js";
+import { toggleButtonReducer, type ToggleButtonEvent } from "./reducer.js";
+import { createToggleButtonState, type ToggleButtonState } from "./state.js";
 
 export type ToggleButtonController = {
   readonly store: Store<ToggleButtonState>;
@@ -67,7 +57,10 @@ export function createToggleButtonController(
       event.type === "KEY_SPACE_UP" ||
       event.type === "KEY_ENTER_DOWN"
     ) {
-      if (event.type === "KEY_SPACE_UP" && prev.activePress !== next.activePress) {
+      if (
+        event.type === "KEY_SPACE_UP" &&
+        prev.activePress !== next.activePress
+      ) {
         store.set({ activePress: next.activePress });
       }
       if (next.pressed !== prev.pressed) {

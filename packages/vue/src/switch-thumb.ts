@@ -9,6 +9,7 @@ export const SwitchThumb = defineComponent({
     if (ctx === null) {
       throw new Error("SwitchThumb must be rendered inside <Switch>.");
     }
-    return () => h("span", mergeProps(attrs, ctx.thumbProps.value), slots.default?.());
+    return () =>
+      h("span", mergeProps(attrs, ctx.thumbProps.value), slots.default?.());
   },
 });

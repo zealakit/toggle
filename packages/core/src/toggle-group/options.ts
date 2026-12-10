@@ -90,7 +90,7 @@ export function resolveToggleGroupOptions(
     if (multi.value !== undefined && !Array.isArray(multi.value)) {
       throw new ToggleOptionsError(
         "INVALID_VALUE",
-        "ToggleGroup with type=\"multiple\" requires an array `value`.",
+        'ToggleGroup with type="multiple" requires an array `value`.',
       );
     }
     if (
@@ -99,7 +99,7 @@ export function resolveToggleGroupOptions(
     ) {
       throw new ToggleOptionsError(
         "INVALID_DEFAULT_VALUE",
-        "ToggleGroup with type=\"multiple\" requires an array `defaultValue`.",
+        'ToggleGroup with type="multiple" requires an array `defaultValue`.',
       );
     }
     return {
@@ -134,13 +134,13 @@ export function resolveToggleGroupOptions(
   if (Array.isArray(single.value)) {
     throw new ToggleOptionsError(
       "INVALID_VALUE",
-      "ToggleGroup with type=\"single\" cannot receive an array `value`.",
+      'ToggleGroup with type="single" cannot receive an array `value`.',
     );
   }
   if (Array.isArray(single.defaultValue)) {
     throw new ToggleOptionsError(
       "INVALID_DEFAULT_VALUE",
-      "ToggleGroup with type=\"single\" cannot receive an array `defaultValue`.",
+      'ToggleGroup with type="single" cannot receive an array `defaultValue`.',
     );
   }
 

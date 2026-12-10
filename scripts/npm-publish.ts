@@ -84,15 +84,15 @@ const VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 function printHelp(): void {
   console.log(`Usage:
   pnpm npm:publish:check
-  pnpm npm:publish:core
-  pnpm npm:publish:react
-  pnpm npm:publish:vue
-  pnpm npm:publish:svelte
-  pnpm npm:publish:vanilla
-  pnpm npm:publish:all
+  pnpm npm:publish:core [-- --tag <tag>]
+  pnpm npm:publish:react [-- --tag <tag>]
+  pnpm npm:publish:vue [-- --tag <tag>]
+  pnpm npm:publish:svelte [-- --tag <tag>]
+  pnpm npm:publish:vanilla [-- --tag <tag>]
+  pnpm npm:publish:all [-- --tag <tag>]
 
 Or:
-  node --strip-types scripts/npm-publish.ts <check|core|react|vue|svelte|vanilla|all>
+  node --strip-types scripts/npm-publish.ts <check|core|react|vue|svelte|vanilla|all> [--tag <tag>]
 
 check    Run pre-publish validation for all packages (no publish)
 core     Validate, build, and publish @zealakit/toggle
@@ -119,6 +119,10 @@ function parseCommand(argv: string[]): ParsedArgs {
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    if (arg === "-h" || arg === "--help") {
+      printHelp();
+      process.exit(0);
+    }
     if (arg === "--") {
       continue;
     }
@@ -376,7 +380,11 @@ function packCleanTarball(pkg: PackageConfig, destDir: string): string {
   if (tarballs.length !== 1) {
     fail(`Expected 1 packed tarball for ${name}, found ${tarballs.length}.`);
   }
-  const tarball = path.join(destDir, tarballs[0]);
+  const tarballName = tarballs[0];
+  if (!tarballName) {
+    fail(`Expected 1 packed tarball for ${name}, found 0.`);
+  }
+  const tarball = path.join(destDir, tarballName);
   const staging = fs.mkdtempSync(path.join(destDir, ".strip-dev-"));
   try {
     runInherited("tar", ["-xzf", tarball, "-C", staging], PROJECT_ROOT);
@@ -407,7 +415,7 @@ function packCleanTarball(pkg: PackageConfig, destDir: string): string {
       ["pack", pkgRoot, "--ignore-scripts", "--pack-destination", destDir],
       PROJECT_ROOT,
     );
-    return path.join(destDir, tarballs[0]);
+    return path.join(destDir, tarballName);
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }

@@ -77,7 +77,7 @@ describe("Plan 06 — Crash-UI Edge Cases (TEST-TG-CRASH-01..07)", () => {
       "prototype",
       "toString",
       "",
-      'a"b\'c\\d[0]:1',
+      "a\"b'c\\d[0]:1",
       "#123",
       "#r:1",
       "line\nbreak\0",

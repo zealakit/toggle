@@ -8,15 +8,14 @@ export type ToggleGroupContextValue = {
   readonly refresh: () => void;
 };
 
-export const ToggleGroupContext =
-  createContext<ToggleGroupContextValue | null>(null);
+export const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(
+  null,
+);
 
 export function useToggleGroupContext(): ToggleGroupContextValue {
   const ctx = useContext(ToggleGroupContext);
   if (ctx === null) {
-    throw new Error(
-      "ToggleGroupItem must be rendered inside <ToggleGroup>.",
-    );
+    throw new Error("ToggleGroupItem must be rendered inside <ToggleGroup>.");
   }
   return ctx;
 }

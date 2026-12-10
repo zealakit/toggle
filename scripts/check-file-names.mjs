@@ -30,7 +30,9 @@ const failures = [];
 function check(dir, name) {
   if (SKIP_DIRS.has(name) || name.startsWith(".")) return;
   if (!exempt(name) && !KEBAB.test(name)) {
-    failures.push(`${path.relative(rootDir, dir)}: "${name}" is not kebab-case`);
+    failures.push(
+      `${path.relative(rootDir, dir)}: "${name}" is not kebab-case`,
+    );
     return;
   }
   const full = path.join(dir, name);

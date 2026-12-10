@@ -73,7 +73,9 @@ export function getToggleGroupItemProps(
     item.value,
   );
   const dataDisabled = boolAttr(itemDisabled);
-  const dataHovered = boolAttr(!itemDisabled && state.hoveredValue === item.value);
+  const dataHovered = boolAttr(
+    !itemDisabled && state.hoveredValue === item.value,
+  );
   const dataPressed = boolAttr(
     !itemDisabled && state.activePressValue === item.value,
   );

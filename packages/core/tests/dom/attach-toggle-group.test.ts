@@ -176,4 +176,63 @@ describe("@zealakit/toggle attachToggleGroup (DOM)", () => {
     inner.destroy();
     outer.destroy();
   });
+
+  test("multiple mode does not fire spurious announcements when value does not change", () => {
+    const announced: Array<string | string[] | null> = [];
+    const controlled = mountGroup([{ value: "bold" }, { value: "italic" }], {
+      type: "multiple",
+      value: ["bold"],
+      announce: (next) => {
+        announced.push(next);
+        return `selected ${Array.isArray(next) ? next.join(",") : String(next)}`;
+      },
+    });
+
+    // Controlled value is not updated by onValueChange -> store value stays unchanged
+    controlled.buttons[0]?.click();
+    controlled.buttons[1]?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    controlled.buttons[1]?.dispatchEvent(
+      new KeyboardEvent("keyup", {
+        key: " ",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    assert.equal(announced.length, 0);
+    controlled.destroy();
+
+    const uncontrolled = mountGroup(
+      [{ value: "bold" }, { value: "italic", disabled: true }],
+      {
+        type: "multiple",
+        defaultValue: ["bold"],
+        announce: (next) => {
+          announced.push(next);
+          return `selected ${Array.isArray(next) ? next.join(",") : String(next)}`;
+        },
+      },
+    );
+
+    // Disabled item does not change value -> no announcement
+    uncontrolled.buttons[1]?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    assert.equal(announced.length, 0);
+
+    // Enabled item changes value -> announces once
+    uncontrolled.buttons[0]?.click();
+    assert.equal(announced.length, 1);
+    assert.deepEqual(announced[0], []);
+    uncontrolled.destroy();
+  });
 });

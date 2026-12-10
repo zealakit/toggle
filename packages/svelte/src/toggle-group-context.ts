@@ -17,9 +17,7 @@ export function setToggleGroupContext(value: ToggleGroupContextValue): void {
 export function getToggleGroupContext(): ToggleGroupContextValue {
   const ctx = getContext<ToggleGroupContextValue | undefined>(TOGGLE_GROUP_KEY);
   if (ctx === undefined) {
-    throw new Error(
-      "ToggleGroupItem must be rendered inside <ToggleGroup>.",
-    );
+    throw new Error("ToggleGroupItem must be rendered inside <ToggleGroup>.");
   }
   return ctx;
 }

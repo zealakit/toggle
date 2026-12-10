@@ -42,7 +42,9 @@ for (const name of readdirSync(packagesDir)) {
   if (manifest.private === true) continue;
   const entry = path.join(packageDir, "dist", "index.js");
   if (!existsSync(entry)) {
-    console.error(`${path.relative(rootDir, entry)}: missing — run build first`);
+    console.error(
+      `${path.relative(rootDir, entry)}: missing — run build first`,
+    );
     process.exit(1);
   }
   measured[manifest.name] = { gzip: gzipSize(path.join(packageDir, "dist")) };
@@ -64,7 +66,9 @@ if (WRITE) {
 }
 
 if (!existsSync(baselinePath)) {
-  console.log("check-size-regression: size-baseline.json not yet written (skipping until Plan 05).");
+  console.log(
+    "check-size-regression: size-baseline.json not yet written (skipping until Plan 05).",
+  );
   process.exit(0);
 }
 

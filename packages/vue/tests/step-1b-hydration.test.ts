@@ -15,10 +15,8 @@ describe("@zealakit/toggle-vue hydration", () => {
     const app = createSSRApp({
       render() {
         return h("div", [
-          h(
-            Switch,
-            { "aria-label": "Notify", name: "n", required: true },
-            () => h(SwitchThumb),
+          h(Switch, { "aria-label": "Notify", name: "n", required: true }, () =>
+            h(SwitchThumb),
           ),
           h(ToggleButton, { defaultPressed: true }, () => "Pin"),
           h(ToggleGroup, { type: "single", defaultValue: "one" }, () => [

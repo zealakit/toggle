@@ -41,9 +41,7 @@ export function multipleValuesEqual(
   return true;
 }
 
-export function normalizeMultipleValues(
-  values: readonly string[],
-): string[] {
+export function normalizeMultipleValues(values: readonly string[]): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   for (const val of values) {

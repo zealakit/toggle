@@ -14,7 +14,4 @@ export {
   type SwitchInputProps,
   type SwitchThumbProps,
 } from "./prop-getters.js";
-export {
-  createSwitchController,
-  type SwitchController,
-} from "./controller.js";
+export { createSwitchController, type SwitchController } from "./controller.js";

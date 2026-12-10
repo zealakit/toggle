@@ -1,9 +1,5 @@
 import { devWarn } from "../shared/index.js";
-import {
-  createControllable,
-  createStore,
-  type Store,
-} from "../store/index.js";
+import { createControllable, createStore, type Store } from "../store/index.js";
 import {
   resolveToggleGroupOptions,
   type ResolvedToggleGroupOptions,
@@ -16,14 +12,8 @@ import {
   type ToggleGroupItemProps,
   type ToggleGroupProps,
 } from "./prop-getters.js";
-import {
-  toggleGroupReducer,
-  type ToggleGroupEvent,
-} from "./reducer.js";
-import {
-  createToggleGroupState,
-  type ToggleGroupState,
-} from "./state.js";
+import { toggleGroupReducer, type ToggleGroupEvent } from "./reducer.js";
+import { createToggleGroupState, type ToggleGroupState } from "./state.js";
 import { isToggleSelected, multipleValuesEqual } from "./value.js";
 
 export type ToggleGroupController = {

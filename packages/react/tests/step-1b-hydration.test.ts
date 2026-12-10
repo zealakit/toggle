@@ -36,9 +36,15 @@ describe("@zealakit/toggle-react hydration", () => {
     try {
       const root = hydrateRoot(container, app);
       await new Promise((r) => setTimeout(r, 20));
-      assert.equal(errors.length, 0, `Hydration warnings: ${errors.join(", ")}`);
       assert.equal(
-        container.querySelector('[data-slot="switch"]')?.getAttribute("aria-checked"),
+        errors.length,
+        0,
+        `Hydration warnings: ${errors.join(", ")}`,
+      );
+      assert.equal(
+        container
+          .querySelector('[data-slot="switch"]')
+          ?.getAttribute("aria-checked"),
         "false",
       );
       root.unmount();

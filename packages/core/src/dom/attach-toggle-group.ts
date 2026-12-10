@@ -48,7 +48,9 @@ export function attachToggleGroup(
     }
     const raw = options.getItems
       ? options.getItems()
-      : Array.from(container.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR));
+      : Array.from(
+          container.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR),
+        );
     const owned = raw.filter(
       (el) => el.isConnected && el.closest(GROUP_SELECTOR) === container,
     );
@@ -114,7 +116,9 @@ export function attachToggleGroup(
 
   initRoving();
 
-  const findOwnedItem = (target: EventTarget | null): HTMLButtonElement | null => {
+  const findOwnedItem = (
+    target: EventTarget | null,
+  ): HTMLButtonElement | null => {
     if (target === null || !(target instanceof Element)) {
       return null;
     }
@@ -128,11 +132,15 @@ export function attachToggleGroup(
   const maybeAnnounce = (prevVal: string | readonly string[] | null): void => {
     const currentResolved = controller.getResolved();
     const s = controller.store.get();
-    const nextVal =
-      currentResolved.type === "multiple" ? [...s.multipleValue] : s.singleValue;
-    if (prevVal === nextVal) {
+    const rawNext =
+      currentResolved.type === "multiple" ? s.multipleValue : s.singleValue;
+    if (prevVal === rawNext) {
       return;
     }
+    const nextVal =
+      currentResolved.type === "multiple"
+        ? [...s.multipleValue]
+        : s.singleValue;
     const message = controller.resolveAnnouncement(nextVal);
     if (message !== null && message.trim() !== "") {
       announce(message, { politeness: currentResolved.announcePoliteness });

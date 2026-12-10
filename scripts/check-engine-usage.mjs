@@ -85,30 +85,54 @@ for (const name of PACKAGES) {
   if (published && importsEngine) {
     const peer = manifest.peerDependencies?.[ENGINE];
     if (peer === undefined) {
-      fail("NS1", `${name}: imports ${ENGINE} but has no peerDependencies entry`);
+      fail(
+        "NS1",
+        `${name}: imports ${ENGINE} but has no peerDependencies entry`,
+      );
     } else {
       const internal = srcText.includes(`${ENGINE}/internal`);
       const expected = expectedEnginePeer(internal);
       if (peer !== expected) {
-        fail("X23", `${name}: peer ${ENGINE} is "${peer}", expected "${expected}"`);
+        fail(
+          "X23",
+          `${name}: peer ${ENGINE} is "${peer}", expected "${expected}"`,
+        );
       }
     }
   }
   if (!importsEngine && published) {
-    for (const field of ["dependencies", "peerDependencies", "devDependencies"]) {
+    for (const field of [
+      "dependencies",
+      "peerDependencies",
+      "devDependencies",
+    ]) {
       if (manifest[field]?.[ENGINE] !== undefined) {
-        fail("NS1", `${name}: never imports ${ENGINE} but declares it in ${field}`);
+        fail(
+          "NS1",
+          `${name}: never imports ${ENGINE} but declares it in ${field}`,
+        );
       }
     }
   }
-  for (const [dependency, range] of Object.entries(manifest.dependencies ?? {})) {
+  for (const [dependency, range] of Object.entries(
+    manifest.dependencies ?? {},
+  )) {
     if (dependency === ENGINE) {
-      fail("NS1", `${name}: lists ${ENGINE} in dependencies; it must be a peer`);
+      fail(
+        "NS1",
+        `${name}: lists ${ENGINE} in dependencies; it must be a peer`,
+      );
     } else if (dependency.startsWith("@zealakit/")) {
-      fail("NS1", `${name}: lists ${dependency} in dependencies; cross-component deps are peers only`);
+      fail(
+        "NS1",
+        `${name}: lists ${dependency} in dependencies; cross-component deps are peers only`,
+      );
     }
     if (typeof range === "string" && /^(link|file):/.test(range) && published) {
-      fail("NS2", `${name}: ${dependency} resolves through "${range}" in a published manifest`);
+      fail(
+        "NS2",
+        `${name}: ${dependency} resolves through "${range}" in a published manifest`,
+      );
     }
   }
 
@@ -121,7 +145,10 @@ for (const name of PACKAGES) {
     )) {
       const specifier = match[1];
       if (!PUBLIC_SUBPATHS.has(specifier)) {
-        fail("NQ7", `${relative}: imports "${specifier}" (only public entry points allowed)`);
+        fail(
+          "NQ7",
+          `${relative}: imports "${specifier}" (only public entry points allowed)`,
+        );
       }
     }
     if (/Symbol\.for\(\s*["']@zealakit\/ui-engine/.test(source)) {
@@ -135,10 +162,15 @@ for (const name of PACKAGES) {
     }
     if (
       /setAttribute\(\s*["']aria-live["']/.test(source) ||
-      /setAttribute\(\s*["']role["']\s*,\s*["'](?:status|alert)["']/.test(source) ||
+      /setAttribute\(\s*["']role["']\s*,\s*["'](?:status|alert)["']/.test(
+        source,
+      ) ||
       /["']aria-live["']\s*:/.test(source)
     ) {
-      fail("NQ2", `${relative}: creates its own announcement live region (use engine announce)`);
+      fail(
+        "NQ2",
+        `${relative}: creates its own announcement live region (use engine announce)`,
+      );
     }
     for (const ban of SOURCE_BANS) {
       if (ban.pattern.test(source)) {
