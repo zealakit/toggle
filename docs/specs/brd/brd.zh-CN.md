@@ -8,7 +8,7 @@
 | **仓库拓扑** | 5 包 pnpm monorepo (`packages/core`, `packages/vanilla`, `packages/react`, `packages/vue`, `packages/svelte`) |
 | **核心包** | `@zealakit/toggle` (`packages/core`, `"private": false`, 无框架内核与 prop getters) |
 | **适配器包** | `@zealakit/toggle-vanilla`, `@zealakit/toggle-react`, `@zealakit/toggle-vue`, `@zealakit/toggle-svelte` |
-| **必需的 Engine Peer** | `@zealakit/ui-engine` (`^1.0.0-beta.2`, 仅限公共入口点；零 `/internal` 导入) |
+| **必需的 Engine Peer** | `@zealakit/ui-engine` (`^1.0.0-beta.3`, 仅限公共入口点；零 `/internal` 导入) |
 | **运行时与工具链基线** | Node `>=20`, `pnpm@12.18.0`, 仅 ESM (`"type": "module"`), TypeScript `^6.0.3`, `"sideEffects": false` (Svelte: `["**/*.svelte"]`), MIT 许可证 |
 | **Lint / Format / Test 基线** | `oxlint`, `oxfmt`, `node --test` + `happy-dom` (针对构建后的 `dist/`), `axe-core` |
 | **文档状态** | 草案 v1.0 — 架构与需求基线 |
@@ -45,7 +45,7 @@
 
 `toggle` 仓库从第一天起即按照 [`ui-engine/specs/brd.md`](../../../../ui-engine/docs/specs/brd/brd.zh-CN.md)、[`ui-engine/specs/ui-engine-spec.md`](../../../../ui-engine/docs/specs/ui-engine-spec/ui-engine-spec.zh-CN.md) 以及兄弟组件 monorepo（`disclosure`、`notice`、`overlay`、`omniselect`、`pattern-input`、`treeview`）确立的架构规则进行设计：
 
-- **严格的 Layer-0 Peer 契约（`NS1`、`X23`）：** `toggle` 中每一个发布的包都在 `peerDependencies`（以及用于本地构建/测试的 `devDependencies`）中声明 `@zealakit/ui-engine`（`^1.0.0-beta.2`），并保持 `"dependencies": {}`。由于 `toggle` 仅使用 `@zealakit/ui-engine` 的公共入口点（`.`、`./keyboard`、`./pointer`），从不导入 `@zealakit/ui-engine/internal`，因此避免了精确的 beta 版本锁定（`X23`），并能干净地共享页面全局 ID、交互模式追踪以及实时区域播报。
+- **严格的 Layer-0 Peer 契约（`NS1`、`X23`）：** `toggle` 中每一个发布的包都在 `peerDependencies`（以及用于本地构建/测试的 `devDependencies`）中声明 `@zealakit/ui-engine`（`^1.0.0-beta.3`），并保持 `"dependencies": {}`。由于 `toggle` 仅使用 `@zealakit/ui-engine` 的公共入口点（`.`、`./keyboard`、`./pointer`），从不导入 `@zealakit/ui-engine/internal`，因此避免了精确的 beta 版本锁定（`X23`），并能干净地共享页面全局 ID、交互模式追踪以及实时区域播报。
 - **组件隔离（`X36`）：** `toggle` 从不导入、打包或引用任何兄弟 `@zealakit/*` UI 组件包（`disclosure`、`overlay`、`omniselect`、`notice`、`pattern-input`、`chrono`、`datagrid`、`treeview`、`quill`）。
 - **五包布局与私有 DOM 边界（`NQ6`）：** 遵循标准的 `packages/{core,vanilla,react,vue,svelte}` 工作区布局。纯状态机、值模型和 prop getters 位于 `@zealakit/toggle`（`packages/core`），而命令式 DOM 挂载辅助函数则私有保留在 `packages/core/src/dom/` 下（绝不暴露在 `exports` 或 `files` 中，由 `check:dom-private` 验证）。
 - **命名与代码卫生（`X30`、`NS3`）：** 所有源文件与目录均使用 `kebab-case`（`.svelte` 组件文件名按 `X30` 豁免）；TypeScript 使用 `type` 别名（不使用 `interface`）、`import type`、显式 `.js` ESM 说明符，且零 HTML/CSS 注入汇点（`NS3`）。
@@ -141,7 +141,7 @@
 | **无障碍性** | 符合 WAI-ARIA 1.2 与 WAI-ARIA APG Switch、Button (toggle) 及 Toolbar/Group 模式；在所有组件与状态的自动化 `axe-core` 测试中实现 **0 违规**。 |
 | **SSR 与 Hydration** | 在模块求值或组件初始渲染期间零访问 `window`、`document`、`navigator` 或 `matchMedia`；确定性的 SSR HTML 标记，在 React 18/19、Vue 3、Svelte 5 和 Next.js 中零 hydration 不匹配警告。 |
 | **包体积** | 遵守 `size-baseline.json` 回归检查（`X31`）：目标为 `@zealakit/toggle` gzip 后 `<= 3.5 KB`，每个适配器入口 gzip 后 `<= 4.0 KB`。 |
-| **运行时依赖** | 所有 5 个包均为 `dependencies: {}`；`@zealakit/ui-engine`（`^1.0.0-beta.2`）和框架运行时严格声明在 `peerDependencies` 中。 |
+| **运行时依赖** | 所有 5 个包均为 `dependencies: {}`；`@zealakit/ui-engine`（`^1.0.0-beta.3`）和框架运行时严格声明在 `peerDependencies` 中。 |
 | **安全与静态检查** | 通过 `check:html-sinks`（零 `innerHTML`、`dangerouslySetInnerHTML`、`v-html`、`{@html`、`setAttribute("style")`、`eval`）、`check:engine-usage`、`check:dom-private`、`check:isolation`、`check:file-names`。 |
 | **浏览器与运行时支持** | SSR/测试支持 Node `>=20`；DOM/指针/键盘行为支持常青版 Chromium、Firefox 与 Safari（桌面端与移动端触控）。 |
 

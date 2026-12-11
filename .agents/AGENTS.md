@@ -6,7 +6,7 @@ This repo is a **pnpm monorepo** of headless toggle primitives (`Switch`, `Switc
 
 ## Hard Boundaries
 
-- **Peer-only engine:** `@zealakit/ui-engine` (`^1.0.0-beta.2`) is declared in `peerDependencies` and `devDependencies`, never in `dependencies`. Only public subpaths (`.`, `/keyboard`, `/pointer`) are imported—never `/internal`.
+- **Peer-only engine:** `@zealakit/ui-engine` (`^1.0.0-beta.3`) is declared in `peerDependencies` and `devDependencies`, never in `dependencies`. Only public subpaths (`.`, `/keyboard`, `/pointer`) are imported—never `/internal`.
 - **Component isolation (`X36`):** Never import or mention any sibling `@zealakit/*` UI component package.
 - **Private DOM (`G4 / NQ6`):** `packages/core/src/dom/` is never listed in `exports` or `files`. Public DOM attach helpers re-export through `packages/core/src/attach/index.ts` (`@zealakit/toggle/attach`).
 - **Headless:** Zero visual CSS files, colors, icons, or layout rules. Only `visuallyHiddenStyle` is applied to `Switch`'s hidden `<input type="checkbox">`.

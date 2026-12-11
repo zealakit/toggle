@@ -8,7 +8,7 @@
 | **Топология репозитория** | 5-пакетный монорепозиторий pnpm (`packages/core`, `packages/vanilla`, `packages/react`, `packages/vue`, `packages/svelte`) |
 | **Базовый пакет** | `@zealakit/toggle` (`packages/core`, `"private": false`, независимое от фреймворков ядро и геттеры пропов) |
 | **Пакеты адаптеров** | `@zealakit/toggle-vanilla`, `@zealakit/toggle-react`, `@zealakit/toggle-vue`, `@zealakit/toggle-svelte` |
-| **Обязательный peer-движок** | `@zealakit/ui-engine` (`^1.0.0-beta.2`, только публичные точки входа; ноль импортов `/internal`) |
+| **Обязательный peer-движок** | `@zealakit/ui-engine` (`^1.0.0-beta.3`, только публичные точки входа; ноль импортов `/internal`) |
 | **Базовая среда выполнения и инструменты** | Node `>=20`, `pnpm@12.18.0`, только ESM (`"type": "module"`), TypeScript `^6.0.3`, `"sideEffects": false` (Svelte: `["**/*.svelte"]`), лицензия MIT |
 | **Базовый набор для линтинга, форматирования и тестов** | `oxlint`, `oxfmt`, `node --test` + `happy-dom` (по собранному `dist/`), `axe-core` |
 | **Статус документа** | Черновик v1.0 — базовый документ по архитектуре и требованиям |
@@ -45,7 +45,7 @@
 
 Репозиторий `toggle` с первого дня спроектирован в соответствии с архитектурными правилами, установленными в [`ui-engine/specs/brd.md`](../../../../ui-engine/docs/specs/brd/brd.ru-RU.md), [`ui-engine/specs/ui-engine-spec.md`](../../../../ui-engine/docs/specs/ui-engine-spec/ui-engine-spec.ru-RU.md) и смежных монорепозиториях компонентов (`disclosure`, `notice`, `overlay`, `omniselect`, `pattern-input`, `treeview`):
 
-- **Строгий peer-контракт уровня 0 (`NS1`, `X23`):** Каждый публикуемый пакет в `toggle` объявляет `@zealakit/ui-engine` (`^1.0.0-beta.2`) в `peerDependencies` (и в `devDependencies` для локальной сборки/тестирования) и сохраняет `"dependencies": {}`. Поскольку `toggle` использует только публичные точки входа `@zealakit/ui-engine` (`.`, `./keyboard`, `./pointer`) и никогда не импортирует `@zealakit/ui-engine/internal`, он избегает точной привязки к бета-версии (`X23`) и корректно разделяет глобальные для страницы ID, отслеживание модальности и объявления live-областей.
+- **Строгий peer-контракт уровня 0 (`NS1`, `X23`):** Каждый публикуемый пакет в `toggle` объявляет `@zealakit/ui-engine` (`^1.0.0-beta.3`) в `peerDependencies` (и в `devDependencies` для локальной сборки/тестирования) и сохраняет `"dependencies": {}`. Поскольку `toggle` использует только публичные точки входа `@zealakit/ui-engine` (`.`, `./keyboard`, `./pointer`) и никогда не импортирует `@zealakit/ui-engine/internal`, он избегает точной привязки к бета-версии (`X23`) и корректно разделяет глобальные для страницы ID, отслеживание модальности и объявления live-областей.
 - **Изоляция компонентов (`X36`):** `toggle` никогда не импортирует, не включает в бандл и не ссылается ни на один смежный UI-пакет `@zealakit/*` (`disclosure`, `overlay`, `omniselect`, `notice`, `pattern-input`, `chrono`, `datagrid`, `treeview`, `quill`).
 - **Пятипакетная структура и приватная граница DOM (`NQ6`):** Следует канонической структуре рабочего пространства `packages/{core,vanilla,react,vue,svelte}`. Чистые конечные автоматы, модели значений и геттеры пропов находятся в `@zealakit/toggle` (`packages/core`), тогда как императивные помощники привязки к DOM остаются приватными в `packages/core/src/dom/` (никогда не раскрываются в `exports` или `files`, что проверяется скриптом `check:dom-private`).
 - **Именование и гигиена кода (`X30`, `NS3`):** Все исходные файлы и каталоги используют `kebab-case` (имена файлов компонентов `.svelte` освобождены согласно `X30`); в TypeScript используются псевдонимы `type` (без `interface`), `import type`, явные спецификаторы ESM `.js` и отсутствуют стоки инъекций HTML/CSS (`NS3`).
@@ -141,7 +141,7 @@
 | **Доступность** | Соответствие WAI-ARIA 1.2 и паттернам WAI-ARIA APG Switch, Button (toggle) и Toolbar/Group; **0 нарушений** в автоматических тестах `axe-core` для всех компонентов и состояний. |
 | **SSR и гидратация** | Нулевой доступ к `window`, `document`, `navigator` или `matchMedia` при загрузке модулей или первичном рендере компонента; детерминированная SSR HTML-разметка без предупреждений о расхождении гидратации в React 18/19, Vue 3, Svelte 5 и Next.js. |
 | **Размер бандла** | Соблюдение проверок регрессии из `size-baseline.json` (`X31`): цель `<= 3.5 KB` в gzip для `@zealakit/toggle` и `<= 4.0 KB` в gzip на точку входа адаптера. |
-| **Зависимости времени выполнения** | `dependencies: {}` во всех 5 пакетах; `@zealakit/ui-engine` (`^1.0.0-beta.2`) и рантаймы фреймворков объявляются строго в `peerDependencies`. |
+| **Зависимости времени выполнения** | `dependencies: {}` во всех 5 пакетах; `@zealakit/ui-engine` (`^1.0.0-beta.3`) и рантаймы фреймворков объявляются строго в `peerDependencies`. |
 | **Безопасность и статическая надёжность** | Прохождение `check:html-sinks` (ноль `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `{@html`, `setAttribute("style")`, `eval`), `check:engine-usage`, `check:dom-private`, `check:isolation`, `check:file-names`. |
 | **Поддержка браузеров и сред выполнения** | Node `>=20` для SSR/тестов; актуальные Chromium, Firefox и Safari (десктоп и мобильный сенсорный ввод) для поведения DOM, указателя и клавиатуры. |
 

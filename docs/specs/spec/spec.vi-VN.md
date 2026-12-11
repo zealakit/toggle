@@ -210,17 +210,17 @@ packages/svelte/src/
 
 | Gói | `"private"` | `"dependencies"` | `"peerDependencies"` | `"sideEffects"` |
 | --- | --- | --- | --- | --- |
-| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
-| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `vue`: `^3.5.0` | `false` |
-| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
+| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
+| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `vue`: `^3.5.0` | `false` |
+| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
 
-Tất cả các gói đặt `"type": "module"`, `"engines": { "node": ">=20" }`, `"publishConfig": { "access": "public" }`, và khai báo `@zealakit/ui-engine` (`^1.0.0-beta.2`) cùng `happy-dom` (`^21.0.4`) trong `devDependencies` cho việc build và kiểm thử.
+Tất cả các gói đặt `"type": "module"`, `"engines": { "node": ">=20" }`, `"publishConfig": { "access": "public" }`, và khai báo `@zealakit/ui-engine` (`^1.0.0-beta.3`) cùng `happy-dom` (`^21.0.4`) trong `devDependencies` cho việc build và kiểm thử.
 
 ### 2.2 `@zealakit/ui-engine` Public Import Surface
 
-`toggle` **chỉ** import từ các điểm vào công khai của `@zealakit/ui-engine` (đã xác minh theo `ui-engine/package.json` và `ui-engine/src/`). `@zealakit/ui-engine/internal` **không** được sử dụng, cho phép dải phiên bản peer giữ nguyên `^1.0.0-beta.2` (`X23`).
+`toggle` **chỉ** import từ các điểm vào công khai của `@zealakit/ui-engine` (đã xác minh theo `ui-engine/package.json` và `ui-engine/src/`). `@zealakit/ui-engine/internal` **không** được sử dụng, cho phép dải phiên bản peer giữ nguyên `^1.0.0-beta.3` (`X23`).
 
 | Điểm vào | Biểu tượng được Import | Sử dụng bởi | Mục đích |
 | --- | --- | --- | --- |
@@ -748,7 +748,7 @@ Phản ánh `disclosure/package.json` và `ui-engine/package.json`:
 | Chủ đề | Tham chiếu Hệ sinh thái Đối chiếu |
 | --- | --- |
 | Monorepo 5 gói, `oxlint`/`oxfmt`, `tsconfig.base.json`, các cổng `pnpm check` | `disclosure/package.json`, `disclosure/tsconfig.base.json`, `disclosure/.oxlintrc.json`, `disclosure/scripts/*` |
-| Hợp đồng peer `@zealakit/ui-engine` (`^1.0.0-beta.2`, chỉ các entry công khai) | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
+| Hợp đồng peer `@zealakit/ui-engine` (`^1.0.0-beta.3`, chỉ các entry công khai) | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
 | Roving focus, bảo vệ IME, con trỏ chính, modality, announcer, IDs | `ui-engine/src/keyboard/roving-focus.ts`, `ui-engine/src/keyboard/composition-guard.ts`, `ui-engine/src/pointer/is-primary-pointer.ts`, `ui-engine/src/internal/focus/modality.ts`, `ui-engine/src/announcer/announce.ts`, `ui-engine/src/id/index.ts` |
 | Core thuần + `tsconfig.pure.json` + `contract.ts` + `prop-getters.ts` | `pattern-input/packages/core/tsconfig.pure.json`, `pattern-input/packages/core/src/contract.ts`, `pattern-input/packages/core/src/otp/prop-getters.ts` |
 | `Store<S>`, `createControllable<T>`, `compareDomOrder`, `visuallyHiddenStyle`, reset/xác thực `<form>` ẩn | `omniselect/packages/core/src/store/store.ts`, `omniselect/packages/core/src/store/controllable.ts`, `omniselect/packages/core/src/dom-order.ts`, `omniselect/packages/core/src/form.ts`, `omniselect/packages/react/src/select/root.tsx` |

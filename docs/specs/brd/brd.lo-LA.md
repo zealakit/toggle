@@ -8,7 +8,7 @@
 | **Repository Topology** | monorepo pnpm 5 ແພັກເກັດ (`packages/core`, `packages/vanilla`, `packages/react`, `packages/vue`, `packages/svelte`) |
 | **Core Package** | `@zealakit/toggle` (`packages/core`, `"private": false`, kernel ແລະ prop getters ທີ່ບໍ່ຂຶ້ນກັບ framework) |
 | **Adapter Packages** | `@zealakit/toggle-vanilla`, `@zealakit/toggle-react`, `@zealakit/toggle-vue`, `@zealakit/toggle-svelte` |
-| **Required Engine Peer** | `@zealakit/ui-engine` (`^1.0.0-beta.2`, public entry points ເທົ່ານັ້ນ; ບໍ່ມີການ import `/internal`) |
+| **Required Engine Peer** | `@zealakit/ui-engine` (`^1.0.0-beta.3`, public entry points ເທົ່ານັ້ນ; ບໍ່ມີການ import `/internal`) |
 | **Runtime & Tooling Baseline** | Node `>=20`, `pnpm@12.18.0`, ESM ເທົ່ານັ້ນ (`"type": "module"`), TypeScript `^6.0.3`, `"sideEffects": false` (Svelte: `["**/*.svelte"]`), ໃບອະນຸຍາດ MIT |
 | **Lint / Format / Test Baseline** | `oxlint`, `oxfmt`, `node --test` + `happy-dom` (ທົດສອບກັບ `dist/` ທີ່ build ແລ້ວ), `axe-core` |
 | **Document Status** | Draft v1.0 — ພື້ນຖານສະຖາປັດຕະຍະກຳ ແລະ ຂໍ້ກຳນົດ |
@@ -45,7 +45,7 @@
 
 repository `toggle` ຖືກອອກແບບຕັ້ງແຕ່ມື້ທຳອິດໃຫ້ສອດຄ່ອງກັບກົດລະບຽບສະຖາປັດຕະຍະກຳທີ່ກຳນົດໄວ້ໃນ [`ui-engine/specs/brd.md`](../../../../ui-engine/docs/specs/brd/brd.lo-LA.md), [`ui-engine/specs/ui-engine-spec.md`](../../../../ui-engine/docs/specs/ui-engine-spec/ui-engine-spec.lo-LA.md), ແລະ component monorepos ອື່ນໆ (`disclosure`, `notice`, `overlay`, `omniselect`, `pattern-input`, `treeview`):
 
-- **ສັນຍາ Layer-0 Peer ທີ່ເຂັ້ມງວດ (`NS1`, `X23`):** ທຸກແພັກເກັດທີ່ເຜີຍແຜ່ໃນ `toggle` ປະກາດ `@zealakit/ui-engine` (`^1.0.0-beta.2`) ໃນ `peerDependencies` (ແລະ `devDependencies` ສຳລັບການ build/test ໃນເຄື່ອງ) ແລະ ຮັກສາ `"dependencies": {}`. ເນື່ອງຈາກ `toggle` ໃຊ້ສະເພາະ public entry points ຂອງ `@zealakit/ui-engine` (`.`, `./keyboard`, `./pointer`) ແລະ ບໍ່ເຄີຍ import `@zealakit/ui-engine/internal`, ມັນຈຶ່ງຫຼີກລ່ຽງການລັອກເວີຊັນ beta ແບບເຈາະຈົງ (`X23`) ແລະ ແບ່ງປັນ page-global IDs, ການຕິດຕາມ modality, ແລະ ການປະກາດ live-region ໄດ້ຢ່າງສະອາດ.
+- **ສັນຍາ Layer-0 Peer ທີ່ເຂັ້ມງວດ (`NS1`, `X23`):** ທຸກແພັກເກັດທີ່ເຜີຍແຜ່ໃນ `toggle` ປະກາດ `@zealakit/ui-engine` (`^1.0.0-beta.3`) ໃນ `peerDependencies` (ແລະ `devDependencies` ສຳລັບການ build/test ໃນເຄື່ອງ) ແລະ ຮັກສາ `"dependencies": {}`. ເນື່ອງຈາກ `toggle` ໃຊ້ສະເພາະ public entry points ຂອງ `@zealakit/ui-engine` (`.`, `./keyboard`, `./pointer`) ແລະ ບໍ່ເຄີຍ import `@zealakit/ui-engine/internal`, ມັນຈຶ່ງຫຼີກລ່ຽງການລັອກເວີຊັນ beta ແບບເຈາະຈົງ (`X23`) ແລະ ແບ່ງປັນ page-global IDs, ການຕິດຕາມ modality, ແລະ ການປະກາດ live-region ໄດ້ຢ່າງສະອາດ.
 - **ການແຍກຕົວຂອງຄອມໂພເນັນ (`X36`):** `toggle` ບໍ່ເຄີຍ import, bundle, ຫຼື ອ້າງອີງເຖິງແພັກເກັດ UI component `@zealakit/*` ອື່ນໆ (`disclosure`, `overlay`, `omniselect`, `notice`, `pattern-input`, `chrono`, `datagrid`, `treeview`, `quill`).
 - **ໂຄງສ້າງ 5 ແພັກເກັດ ແລະ ຂອບເຂດ DOM ສ່ວນຕົວ (`NQ6`):** ປະຕິບັດຕາມໂຄງສ້າງ workspace ມາດຕະຖານ `packages/{core,vanilla,react,vue,svelte}`. state machines ບໍລິສຸດ, value models, ແລະ prop getters ຢູ່ໃນ `@zealakit/toggle` (`packages/core`), ໃນຂະນະທີ່ imperative DOM attachment helpers ຍັງຄົງເປັນສ່ວນຕົວພາຍໃຕ້ `packages/core/src/dom/` (ບໍ່ເຄີຍຖືກເປີດເຜີຍໃນ `exports` ຫຼື `files`, ກວດສອບໂດຍ `check:dom-private`).
 - **ການຕັ້ງຊື່ ແລະ ຄວາມສະອາດຂອງໂຄດ (`X30`, `NS3`):** ທຸກໄຟລ໌ source ແລະ directory ໃຊ້ `kebab-case` (ໂດຍຍົກເວັ້ນຊື່ໄຟລ໌ຄອມໂພເນັນ `.svelte` ຕາມ `X30`); TypeScript ໃຊ້ `type` aliases (ບໍ່ໃຊ້ `interface`), `import type`, ESM specifiers `.js` ທີ່ຊັດເຈນ, ແລະ ບໍ່ມີ HTML/CSS injection sinks (`NS3`).
@@ -141,7 +141,7 @@ repository `toggle` ຖືກອອກແບບຕັ້ງແຕ່ມື້ທ
 | **Accessibility** | ສອດຄ່ອງກັບ WAI-ARIA 1.2 & WAI-ARIA APG ຮູບແບບ Switch, Button (toggle), ແລະ Toolbar/Group; **0 ຂໍ້ລະເມີດ** ໃນການທົດສອບ `axe-core` ອັດຕະໂນມັດໃນທຸກຄອມໂພເນັນ ແລະ ທຸກສະຖານະ. |
 | **SSR & Hydration** | ບໍ່ມີການເຂົ້າເຖິງ `window`, `document`, `navigator`, ຫຼື `matchMedia` ໃນລະຫວ່າງການປະເມີນຜົນໂມດູນ ຫຼື ການ render ຄອມໂພເນັນເບື້ອງຕົ້ນ; SSR HTML markup ທີ່ແນ່ນອນພ້ອມຄຳເຕືອນ hydration mismatch ເປັນສູນໃນ React 18/19, Vue 3, Svelte 5, ແລະ Next.js. |
 | **Bundle Size** | ເຄົາລົບການກວດສອບ regression ໃນ `size-baseline.json` (`X31`): ເປົ້າໝາຍ `<= 3.5 KB` gzipped ສຳລັບ `@zealakit/toggle` ແລະ `<= 4.0 KB` gzipped ຕໍ່ adapter entry. |
-| **Runtime Dependencies** | `dependencies: {}` ໃນທຸກ 5 ແພັກເກັດ; `@zealakit/ui-engine` (`^1.0.0-beta.2`) ແລະ framework runtimes ຖືກປະກາດຢ່າງເຂັ້ມງວດໃນ `peerDependencies`. |
+| **Runtime Dependencies** | `dependencies: {}` ໃນທຸກ 5 ແພັກເກັດ; `@zealakit/ui-engine` (`^1.0.0-beta.3`) ແລະ framework runtimes ຖືກປະກາດຢ່າງເຂັ້ມງວດໃນ `peerDependencies`. |
 | **Security & Static Safety** | ຜ່ານ `check:html-sinks` (ບໍ່ມີ `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `{@html`, `setAttribute("style")`, `eval`), `check:engine-usage`, `check:dom-private`, `check:isolation`, `check:file-names`. |
 | **Browser & Runtime Support** | Node `>=20` ສຳລັບ SSR/tests; Chromium, Firefox, ແລະ Safari ລຸ້ນປັດຈຸບັນ (desktop & mobile touch) ສຳລັບພຶດຕິກຳ DOM/pointer/keyboard. |
 

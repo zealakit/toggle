@@ -210,17 +210,17 @@ packages/svelte/src/
 
 | Package | `"private"` | `"dependencies"` | `"peerDependencies"` | `"sideEffects"` |
 | --- | --- | --- | --- | --- |
-| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
-| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `vue`: `^3.5.0` | `false` |
-| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
+| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
+| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `vue`: `^3.5.0` | `false` |
+| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
 
-すべてのパッケージは `"type": "module"`、`"engines": { "node": ">=20" }`、`"publishConfig": { "access": "public" }` を設定し、ビルドおよびテスト用に `@zealakit/ui-engine`（`^1.0.0-beta.2`）と `happy-dom`（`^21.0.4`）を `devDependencies` に宣言します。
+すべてのパッケージは `"type": "module"`、`"engines": { "node": ">=20" }`、`"publishConfig": { "access": "public" }` を設定し、ビルドおよびテスト用に `@zealakit/ui-engine`（`^1.0.0-beta.3`）と `happy-dom`（`^21.0.4`）を `devDependencies` に宣言します。
 
 ### 2.2 `@zealakit/ui-engine` Public Import Surface
 
-`toggle` は `@zealakit/ui-engine` のパブリックエントリーポイント**のみ**からインポートします（`ui-engine/package.json` および `ui-engine/src/` で検証済み）。`@zealakit/ui-engine/internal` は**使用せず**、ピア範囲を `^1.0.0-beta.2` のまま維持できます（`X23`）。
+`toggle` は `@zealakit/ui-engine` のパブリックエントリーポイント**のみ**からインポートします（`ui-engine/package.json` および `ui-engine/src/` で検証済み）。`@zealakit/ui-engine/internal` は**使用せず**、ピア範囲を `^1.0.0-beta.3` のまま維持できます（`X23`）。
 
 | Entry Point | Imported Symbols | Used By | Purpose |
 | --- | --- | --- | --- |
@@ -748,7 +748,7 @@ export type ToggleGroupOptions =
 | Topic | Sibling Grounding Reference |
 | --- | --- |
 | 5パッケージモノレポ、`oxlint`/`oxfmt`、`tsconfig.base.json`、`pnpm check` ゲート | `disclosure/package.json`, `disclosure/tsconfig.base.json`, `disclosure/.oxlintrc.json`, `disclosure/scripts/*` |
-| `@zealakit/ui-engine` ピア契約（`^1.0.0-beta.2`、パブリックエントリーのみ） | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
+| `@zealakit/ui-engine` ピア契約（`^1.0.0-beta.3`、パブリックエントリーのみ） | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
 | Roving フォーカス、IME ガード、プライマリポインター、モダリティ、アナウンサー、ID | `ui-engine/src/keyboard/roving-focus.ts`, `ui-engine/src/keyboard/composition-guard.ts`, `ui-engine/src/pointer/is-primary-pointer.ts`, `ui-engine/src/internal/focus/modality.ts`, `ui-engine/src/announcer/announce.ts`, `ui-engine/src/id/index.ts` |
 | ピュアコア + `tsconfig.pure.json` + `contract.ts` + `prop-getters.ts` | `pattern-input/packages/core/tsconfig.pure.json`, `pattern-input/packages/core/src/contract.ts`, `pattern-input/packages/core/src/otp/prop-getters.ts` |
 | `Store<S>`、`createControllable<T>`、`compareDomOrder`、`visuallyHiddenStyle`、非表示 `<form>` リセット/バリデーション | `omniselect/packages/core/src/store/store.ts`, `omniselect/packages/core/src/store/controllable.ts`, `omniselect/packages/core/src/dom-order.ts`, `omniselect/packages/core/src/form.ts`, `omniselect/packages/react/src/select/root.tsx` |

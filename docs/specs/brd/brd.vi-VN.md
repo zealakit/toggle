@@ -8,7 +8,7 @@
 | **Cấu trúc kho mã nguồn** | Monorepo 5 gói pnpm (`packages/core`, `packages/vanilla`, `packages/react`, `packages/vue`, `packages/svelte`) |
 | **Gói lõi** | `@zealakit/toggle` (`packages/core`, `"private": false`, nhân không phụ thuộc framework & prop getters) |
 | **Các gói Adapter** | `@zealakit/toggle-vanilla`, `@zealakit/toggle-react`, `@zealakit/toggle-vue`, `@zealakit/toggle-svelte` |
-| **Engine Peer bắt buộc** | `@zealakit/ui-engine` (`^1.0.0-beta.2`, chỉ dùng các điểm vào công khai; không import `/internal`) |
+| **Engine Peer bắt buộc** | `@zealakit/ui-engine` (`^1.0.0-beta.3`, chỉ dùng các điểm vào công khai; không import `/internal`) |
 | **Nền tảng Runtime & Công cụ** | Node `>=20`, `pnpm@12.18.0`, chỉ ESM (`"type": "module"`), TypeScript `^6.0.3`, `"sideEffects": false` (Svelte: `["**/*.svelte"]`), giấy phép MIT |
 | **Nền tảng Lint / Format / Test** | `oxlint`, `oxfmt`, `node --test` + `happy-dom` (kiểm thử trên `dist/` đã build), `axe-core` |
 | **Trạng thái tài liệu** | Bản nháp v1.0 — Nền tảng Kiến trúc & Yêu cầu |
@@ -45,7 +45,7 @@ Các nhóm phát triển ứng dụng và người duy trì design system liên 
 
 Kho mã nguồn `toggle` được thiết kế ngay từ đầu để tuân thủ các quy tắc kiến trúc được thiết lập trong [`ui-engine/specs/brd.md`](../../../../ui-engine/docs/specs/brd/brd.vi-VN.md), [`ui-engine/specs/ui-engine-spec.md`](../../../../ui-engine/docs/specs/ui-engine-spec/ui-engine-spec.vi-VN.md), và các monorepo thành phần cùng hệ sinh thái (`disclosure`, `notice`, `overlay`, `omniselect`, `pattern-input`, `treeview`):
 
-- **Hợp đồng Peer Tầng-0 Nghiêm ngặt (`NS1`, `X23`):** Mọi gói được xuất bản trong `toggle` đều khai báo `@zealakit/ui-engine` (`^1.0.0-beta.2`) trong `peerDependencies` (và `devDependencies` để build/test cục bộ) và giữ `"dependencies": {}`. Vì `toggle` chỉ sử dụng các điểm vào công khai của `@zealakit/ui-engine` (`.`, `./keyboard`, `./pointer`) và không bao giờ import `@zealakit/ui-engine/internal`, nên tránh được việc ghim phiên bản beta chính xác (`X23`) và chia sẻ gọn gàng ID toàn trang, theo dõi modality và thông báo live-region.
+- **Hợp đồng Peer Tầng-0 Nghiêm ngặt (`NS1`, `X23`):** Mọi gói được xuất bản trong `toggle` đều khai báo `@zealakit/ui-engine` (`^1.0.0-beta.3`) trong `peerDependencies` (và `devDependencies` để build/test cục bộ) và giữ `"dependencies": {}`. Vì `toggle` chỉ sử dụng các điểm vào công khai của `@zealakit/ui-engine` (`.`, `./keyboard`, `./pointer`) và không bao giờ import `@zealakit/ui-engine/internal`, nên tránh được việc ghim phiên bản beta chính xác (`X23`) và chia sẻ gọn gàng ID toàn trang, theo dõi modality và thông báo live-region.
 - **Cô lập Thành phần (`X36`):** `toggle` không bao giờ import, đóng gói hoặc tham chiếu bất kỳ gói thành phần UI `@zealakit/*` nào khác (`disclosure`, `overlay`, `omniselect`, `notice`, `pattern-input`, `chrono`, `datagrid`, `treeview`, `quill`).
 - **Cấu trúc Năm gói & Ranh giới DOM Riêng tư (`NQ6`):** Tuân theo cấu trúc workspace chuẩn `packages/{core,vanilla,react,vue,svelte}`. Các máy trạng thái thuần túy, mô hình giá trị và prop getters nằm trong `@zealakit/toggle` (`packages/core`), trong khi các hàm trợ giúp gắn kết DOM mệnh lệnh nằm riêng tư dưới `packages/core/src/dom/` (không bao giờ được phơi bày trong `exports` hay `files`, được xác minh bởi `check:dom-private`).
 - **Đặt tên & Vệ sinh Mã nguồn (`X30`, `NS3`):** Mọi tệp và thư mục mã nguồn đều dùng `kebab-case` (các tệp thành phần `.svelte` được miễn trừ theo `X30`); TypeScript dùng bí danh `type` (không dùng `interface`), `import type`, chỉ định ESM `.js` tường minh và không có điểm chèn HTML/CSS nào (`NS3`).
@@ -141,7 +141,7 @@ Kho mã nguồn `toggle` được thiết kế ngay từ đầu để tuân th�
 | **Khả năng truy cập** | Tuân thủ WAI-ARIA 1.2 & các mẫu Switch, Button (toggle) và Toolbar/Group của WAI-ARIA APG; **0 vi phạm** trong kiểm thử `axe-core` tự động trên mọi thành phần và trạng thái. |
 | **SSR & Hydration** | Không truy cập `window`, `document`, `navigator`, hoặc `matchMedia` trong quá trình đánh giá mô-đun hoặc kết xuất thành phần ban đầu; mã HTML SSR tất định với không có cảnh báo lệch hydration trên React 18/19, Vue 3, Svelte 5, và Next.js. |
 | **Kích thước Gói** | Tuân thủ kiểm tra hồi quy `size-baseline.json` (`X31`): mục tiêu `<= 3.5 KB` gzipped cho `@zealakit/toggle` và `<= 4.0 KB` gzipped cho mỗi điểm vào adapter. |
-| **Phụ thuộc Runtime** | `dependencies: {}` trên cả 5 gói; `@zealakit/ui-engine` (`^1.0.0-beta.2`) và runtime của các framework chỉ được khai báo trong `peerDependencies`. |
+| **Phụ thuộc Runtime** | `dependencies: {}` trên cả 5 gói; `@zealakit/ui-engine` (`^1.0.0-beta.3`) và runtime của các framework chỉ được khai báo trong `peerDependencies`. |
 | **Bảo mật & An toàn Tĩnh** | Vượt qua `check:html-sinks` (không có `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `{@html`, `setAttribute("style")`, `eval`), `check:engine-usage`, `check:dom-private`, `check:isolation`, `check:file-names`. |
 | **Hỗ trợ Trình duyệt & Runtime** | Node `>=20` cho SSR/kiểm thử; các trình duyệt Chromium, Firefox và Safari phiên bản mới (máy tính để bàn & cảm ứng di động) cho hành vi DOM/con trỏ/bàn phím. |
 

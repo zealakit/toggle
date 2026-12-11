@@ -210,17 +210,17 @@ packages/svelte/src/
 
 | Package | `"private"` | `"dependencies"` | `"peerDependencies"` | `"sideEffects"` |
 | --- | --- | --- | --- | --- |
-| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
-| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `vue`: `^3.5.0` | `false` |
-| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
+| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
+| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `vue`: `^3.5.0` | `false` |
+| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
 
-Todos los paquetes establecen `"type": "module"`, `"engines": { "node": ">=20" }`, `"publishConfig": { "access": "public" }` y declaran `@zealakit/ui-engine` (`^1.0.0-beta.2`) y `happy-dom` (`^21.0.4`) en `devDependencies` para compilación y pruebas.
+Todos los paquetes establecen `"type": "module"`, `"engines": { "node": ">=20" }`, `"publishConfig": { "access": "public" }` y declaran `@zealakit/ui-engine` (`^1.0.0-beta.3`) y `happy-dom` (`^21.0.4`) en `devDependencies` para compilación y pruebas.
 
 ### 2.2 `@zealakit/ui-engine` Public Import Surface
 
-`toggle` importa **únicamente** desde puntos de entrada públicos de `@zealakit/ui-engine` (verificado contra `ui-engine/package.json` y `ui-engine/src/`). `@zealakit/ui-engine/internal` **no** se utiliza, lo que permite que el rango de peer se mantenga en `^1.0.0-beta.2` (`X23`).
+`toggle` importa **únicamente** desde puntos de entrada públicos de `@zealakit/ui-engine` (verificado contra `ui-engine/package.json` y `ui-engine/src/`). `@zealakit/ui-engine/internal` **no** se utiliza, lo que permite que el rango de peer se mantenga en `^1.0.0-beta.3` (`X23`).
 
 | Entry Point | Imported Symbols | Used By | Purpose |
 | --- | --- | --- | --- |
@@ -748,7 +748,7 @@ Refleja `disclosure/package.json` y `ui-engine/package.json`:
 | Topic | Sibling Grounding Reference |
 | --- | --- |
 | Monorrepositorio de 5 paquetes, `oxlint`/`oxfmt`, `tsconfig.base.json`, puertas `pnpm check` | `disclosure/package.json`, `disclosure/tsconfig.base.json`, `disclosure/.oxlintrc.json`, `disclosure/scripts/*` |
-| Contrato peer `@zealakit/ui-engine` (`^1.0.0-beta.2`, solo entradas públicas) | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
+| Contrato peer `@zealakit/ui-engine` (`^1.0.0-beta.3`, solo entradas públicas) | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
 | Foco rotatorio, guarda IME, puntero principal, modalidad, anunciador, IDs | `ui-engine/src/keyboard/roving-focus.ts`, `ui-engine/src/keyboard/composition-guard.ts`, `ui-engine/src/pointer/is-primary-pointer.ts`, `ui-engine/src/internal/focus/modality.ts`, `ui-engine/src/announcer/announce.ts`, `ui-engine/src/id/index.ts` |
 | Núcleo puro + `tsconfig.pure.json` + `contract.ts` + `prop-getters.ts` | `pattern-input/packages/core/tsconfig.pure.json`, `pattern-input/packages/core/src/contract.ts`, `pattern-input/packages/core/src/otp/prop-getters.ts` |
 | `Store<S>`, `createControllable<T>`, `compareDomOrder`, `visuallyHiddenStyle`, reinicio/validación de `<form>` oculto | `omniselect/packages/core/src/store/store.ts`, `omniselect/packages/core/src/store/controllable.ts`, `omniselect/packages/core/src/dom-order.ts`, `omniselect/packages/core/src/form.ts`, `omniselect/packages/react/src/select/root.tsx` |

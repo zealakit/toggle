@@ -8,7 +8,7 @@
 | **Repository Topology** | 5パッケージ構成の pnpm モノレポ（`packages/core`、`packages/vanilla`、`packages/react`、`packages/vue`、`packages/svelte`） |
 | **Core Package** | `@zealakit/toggle`（`packages/core`、`"private": false`、フレームワーク非依存のカーネルおよびプロップゲッター） |
 | **Adapter Packages** | `@zealakit/toggle-vanilla`, `@zealakit/toggle-react`, `@zealakit/toggle-vue`, `@zealakit/toggle-svelte` |
-| **Required Engine Peer** | `@zealakit/ui-engine`（`^1.0.0-beta.2`、パブリックエントリーポイントのみ、`/internal` インポートゼロ） |
+| **Required Engine Peer** | `@zealakit/ui-engine`（`^1.0.0-beta.3`、パブリックエントリーポイントのみ、`/internal` インポートゼロ） |
 | **Runtime & Tooling Baseline** | Node `>=20`、`pnpm@12.18.0`、ESM 専用（`"type": "module"`）、TypeScript `^6.0.3`、`"sideEffects": false`（Svelte: `["**/*.svelte"]`）、MIT ライセンス |
 | **Lint / Format / Test Baseline** | `oxlint`、`oxfmt`、`node --test` + `happy-dom`（ビルド済み `dist/` に対して実行）、`axe-core` |
 | **Document Status** | Draft v1.0 — アーキテクチャおよび要件ベースライン |
@@ -45,7 +45,7 @@ Zealakit エコシステムのすべての兄弟パッケージ（`disclosure`�
 
 `toggle` リポジトリは、[`ui-engine/specs/brd.md`](../../../../ui-engine/docs/specs/brd/brd.ja-JP.md)、[`ui-engine/specs/ui-engine-spec.md`](../../../../ui-engine/docs/specs/ui-engine-spec/ui-engine-spec.ja-JP.md)、および兄弟コンポーネントモノレポ（`disclosure`、`notice`、`overlay`、`omniselect`、`pattern-input`、`treeview`）で確立されたアーキテクチャルールに初日から準拠するよう設計されています。
 
-- **厳格な Layer-0 ピア契約（`NS1`、`X23`）:** `toggle` 内のすべての公開パッケージは `@zealakit/ui-engine`（`^1.0.0-beta.2`）を `peerDependencies`（およびローカルビルド/テスト用の `devDependencies`）に宣言し、`"dependencies": {}` を維持します。`toggle` はパブリックな `@zealakit/ui-engine` エントリーポイント（`.`、`./keyboard`、`./pointer`）のみを使用し、`@zealakit/ui-engine/internal` を決してインポートしないため、厳密なベータバージョン固定（`X23`）を回避し、ページグローバル ID、モダリティ追跡、ライブリージョンアナウンスをクリーンに共有します。
+- **厳格な Layer-0 ピア契約（`NS1`、`X23`）:** `toggle` 内のすべての公開パッケージは `@zealakit/ui-engine`（`^1.0.0-beta.3`）を `peerDependencies`（およびローカルビルド/テスト用の `devDependencies`）に宣言し、`"dependencies": {}` を維持します。`toggle` はパブリックな `@zealakit/ui-engine` エントリーポイント（`.`、`./keyboard`、`./pointer`）のみを使用し、`@zealakit/ui-engine/internal` を決してインポートしないため、厳密なベータバージョン固定（`X23`）を回避し、ページグローバル ID、モダリティ追跡、ライブリージョンアナウンスをクリーンに共有します。
 - **コンポーネント分離（`X36`）:** `toggle` は兄弟 `@zealakit/*` UI コンポーネントパッケージ（`disclosure`、`overlay`、`omniselect`、`notice`、`pattern-input`、`chrono`、`datagrid`、`treeview`、`quill`）を一切インポート、バンドル、または参照しません。
 - **5パッケージ構成とプライベート DOM 境界（`NQ6`）:** 標準の `packages/{core,vanilla,react,vue,svelte}` ワークスペース構成に従います。純粋なステートマシン、値モデル、プロップゲッターは `@zealakit/toggle`（`packages/core`）に配置し、命令的な DOM アタッチヘルパーは `packages/core/src/dom/` 配下にプライベートとして保持します（`exports` や `files` には一切公開せず、`check:dom-private` で検証します）。
 - **命名規則とコード衛生（`X30`、`NS3`）:** すべてのソースファイルとディレクトリは `kebab-case` を使用します（`X30` に従い `.svelte` コンポーネントファイル名は例外）。TypeScript では `type` エイリアス（`interface` 禁止）、`import type`、明示的な `.js` ESM 指定子を使用し、HTML/CSS インジェクションシンクをゼロにします（`NS3`）。
@@ -141,7 +141,7 @@ Zealakit エコシステムのすべての兄弟パッケージ（`disclosure`�
 | **Accessibility** | WAI-ARIA 1.2 および WAI-ARIA APG の Switch、Button（toggle）、Toolbar/Group パターンに準拠し、すべてのコンポーネントと状態にわたる自動 `axe-core` テストで **違反 0 件**。 |
 | **SSR & Hydration** | モジュール評価時または初期コンポーネントレンダリング時に `window`、`document`、`navigator`、`matchMedia` へのアクセスがゼロであり、React 18/19、Vue 3、Svelte 5、Next.js 全体でハイドレーション不一致警告ゼロの決定的な SSR HTML マークアップ。 |
 | **Bundle Size** | `size-baseline.json` のリグレッションチェック（`X31`）を遵守：目標は `@zealakit/toggle` が gzip 圧縮後 `<= 3.5 KB`、各アダプターエントリーが gzip 圧縮後 `<= 4.0 KB`。 |
-| **Runtime Dependencies** | 5パッケージすべてで `dependencies: {}`、`@zealakit/ui-engine`（`^1.0.0-beta.2`）およびフレームワークランタイムは厳格に `peerDependencies` で宣言。 |
+| **Runtime Dependencies** | 5パッケージすべてで `dependencies: {}`、`@zealakit/ui-engine`（`^1.0.0-beta.3`）およびフレームワークランタイムは厳格に `peerDependencies` で宣言。 |
 | **Security & Static Safety** | `check:html-sinks`（`innerHTML`、`dangerouslySetInnerHTML`、`v-html`、`{@html`、`setAttribute("style")`、`eval` ゼロ）、`check:engine-usage`、`check:dom-private`、`check:isolation`、`check:file-names` に合格。 |
 | **Browser & Runtime Support** | SSR/テスト用に Node `>=20`、DOM/ポインター/キーボードの挙動用に常緑の Chromium、Firefox、Safari（デスクトップおよびモバイルタッチ）。 |
 

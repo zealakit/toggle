@@ -210,17 +210,17 @@ packages/svelte/src/
 
 | Package | `"private"` | `"dependencies"` | `"peerDependencies"` | `"sideEffects"` |
 | --- | --- | --- | --- | --- |
-| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2` | `false` |
-| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
-| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `vue`: `^3.5.0` | `false` |
-| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.2`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
+| `@zealakit/toggle` | `false` | `{}` | `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-vanilla` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3` | `false` |
+| `@zealakit/toggle-react` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `react`: `^18.0.0 \|\| ^19.0.0`, `react-dom`: `^18.0.0 \|\| ^19.0.0` | `false` |
+| `@zealakit/toggle-vue` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `vue`: `^3.5.0` | `false` |
+| `@zealakit/toggle-svelte` | `false` | `{}` | `@zealakit/toggle`: `workspace:^`, `@zealakit/ui-engine`: `^1.0.0-beta.3`, `svelte`: `^5.20.0` | `["**/*.svelte"]` |
 
-Все пакеты задают `"type": "module"`, `"engines": { "node": ">=20" }`, `"publishConfig": { "access": "public" }` и объявляют `@zealakit/ui-engine` (`^1.0.0-beta.2`) и `happy-dom` (`^21.0.4`) в `devDependencies` для сборки и тестирования.
+Все пакеты задают `"type": "module"`, `"engines": { "node": ">=20" }`, `"publishConfig": { "access": "public" }` и объявляют `@zealakit/ui-engine` (`^1.0.0-beta.3`) и `happy-dom` (`^21.0.4`) в `devDependencies` для сборки и тестирования.
 
 ### 2.2 `@zealakit/ui-engine` Public Import Surface
 
-`toggle` импортирует **только** из публичных точек входа `@zealakit/ui-engine` (проверено по `ui-engine/package.json` и `ui-engine/src/`). `@zealakit/ui-engine/internal` **не** используется, что позволяет сохранить диапазон peer-зависимости `^1.0.0-beta.2` (`X23`).
+`toggle` импортирует **только** из публичных точек входа `@zealakit/ui-engine` (проверено по `ui-engine/package.json` и `ui-engine/src/`). `@zealakit/ui-engine/internal` **не** используется, что позволяет сохранить диапазон peer-зависимости `^1.0.0-beta.3` (`X23`).
 
 | Entry Point | Imported Symbols | Used By | Purpose |
 | --- | --- | --- | --- |
@@ -748,7 +748,7 @@ export type ToggleGroupOptions =
 | Topic | Sibling Grounding Reference |
 | --- | --- |
 | 5-пакетный монорепозиторий, `oxlint`/`oxfmt`, `tsconfig.base.json`, проверки `pnpm check` | `disclosure/package.json`, `disclosure/tsconfig.base.json`, `disclosure/.oxlintrc.json`, `disclosure/scripts/*` |
-| Peer-контракт `@zealakit/ui-engine` (`^1.0.0-beta.2`, только публичные точки входа) | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
+| Peer-контракт `@zealakit/ui-engine` (`^1.0.0-beta.3`, только публичные точки входа) | `ui-engine/package.json`, `ui-engine/specs/ui-engine-spec.md`, `disclosure/scripts/check-engine-usage.mjs` |
 | Перемещаемый фокус, защита IME, основной указатель, модальность, диктор, ID | `ui-engine/src/keyboard/roving-focus.ts`, `ui-engine/src/keyboard/composition-guard.ts`, `ui-engine/src/pointer/is-primary-pointer.ts`, `ui-engine/src/internal/focus/modality.ts`, `ui-engine/src/announcer/announce.ts`, `ui-engine/src/id/index.ts` |
 | Чистое ядро + `tsconfig.pure.json` + `contract.ts` + `prop-getters.ts` | `pattern-input/packages/core/tsconfig.pure.json`, `pattern-input/packages/core/src/contract.ts`, `pattern-input/packages/core/src/otp/prop-getters.ts` |
 | `Store<S>`, `createControllable<T>`, `compareDomOrder`, `visuallyHiddenStyle`, сброс/валидация скрытой `<form>` | `omniselect/packages/core/src/store/store.ts`, `omniselect/packages/core/src/store/controllable.ts`, `omniselect/packages/core/src/dom-order.ts`, `omniselect/packages/core/src/form.ts`, `omniselect/packages/react/src/select/root.tsx` |

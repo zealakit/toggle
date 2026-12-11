@@ -8,7 +8,7 @@
 | **Repository Topology** | 5-package pnpm monorepo (`packages/core`, `packages/vanilla`, `packages/react`, `packages/vue`, `packages/svelte`) |
 | **Core Package** | `@zealakit/toggle` (`packages/core`, `"private": false`, framework-free kernel & prop getters) |
 | **Adapter Packages** | `@zealakit/toggle-vanilla`, `@zealakit/toggle-react`, `@zealakit/toggle-vue`, `@zealakit/toggle-svelte` |
-| **Required Engine Peer** | `@zealakit/ui-engine` (`^1.0.0-beta.2`, public entry points only; zero `/internal` imports) |
+| **Required Engine Peer** | `@zealakit/ui-engine` (`^1.0.0-beta.3`, public entry points only; zero `/internal` imports) |
 | **Runtime & Tooling Baseline** | Node `>=20`, `pnpm@12.18.0`, ESM-only (`"type": "module"`), TypeScript `^6.0.3`, `"sideEffects": false` (Svelte: `["**/*.svelte"]`), MIT license |
 | **Lint / Format / Test Baseline** | `oxlint`, `oxfmt`, `node --test` + `happy-dom` (against built `dist/`), `axe-core` |
 | **Document Status** | Draft v1.0 — Architecture & Requirements Baseline |
@@ -45,7 +45,7 @@ Application teams and design system maintainers repeatedly encounter subtle corr
 
 The `toggle` repository is designed from day one to conform to the architectural rules established in [`ui-engine/specs/brd.md`](../../../../ui-engine/docs/specs/brd/brd.en-US.md), [`ui-engine/specs/ui-engine-spec.md`](../../../../ui-engine/docs/specs/ui-engine-spec/ui-engine-spec.en-US.md), and sibling component monorepos (`disclosure`, `notice`, `overlay`, `omniselect`, `pattern-input`, `treeview`):
 
-- **Strict Layer-0 Peer Contract (`NS1`, `X23`):** Every published package in `toggle` declares `@zealakit/ui-engine` (`^1.0.0-beta.2`) in `peerDependencies` (and `devDependencies` for local build/test) and keeps `"dependencies": {}`. Because `toggle` uses only public `@zealakit/ui-engine` entry points (`.`, `./keyboard`, `./pointer`) and never imports `@zealakit/ui-engine/internal`, it avoids exact beta pinning (`X23`) and shares page-global IDs, modality tracking, and live-region announcements cleanly.
+- **Strict Layer-0 Peer Contract (`NS1`, `X23`):** Every published package in `toggle` declares `@zealakit/ui-engine` (`^1.0.0-beta.3`) in `peerDependencies` (and `devDependencies` for local build/test) and keeps `"dependencies": {}`. Because `toggle` uses only public `@zealakit/ui-engine` entry points (`.`, `./keyboard`, `./pointer`) and never imports `@zealakit/ui-engine/internal`, it avoids exact beta pinning (`X23`) and shares page-global IDs, modality tracking, and live-region announcements cleanly.
 - **Component Isolation (`X36`):** `toggle` never imports, bundles, or references any sibling `@zealakit/*` UI component package (`disclosure`, `overlay`, `omniselect`, `notice`, `pattern-input`, `chrono`, `datagrid`, `treeview`, `quill`).
 - **Five-Package Layout & Private DOM Boundary (`NQ6`):** Follows the canonical `packages/{core,vanilla,react,vue,svelte}` workspace layout. Pure state machines, value models, and prop getters live in `@zealakit/toggle` (`packages/core`), while imperative DOM attachment helpers remain private under `packages/core/src/dom/` (never exposed in `exports` or `files`, verified by `check:dom-private`).
 - **Naming & Code Hygiene (`X30`, `NS3`):** All source files and directories use `kebab-case` (with `.svelte` component filenames exempted per `X30`); TypeScript uses `type` aliases (no `interface`), `import type`, explicit `.js` ESM specifiers, and zero HTML/CSS injection sinks (`NS3`).
@@ -141,7 +141,7 @@ The `toggle` repository is designed from day one to conform to the architectural
 | **Accessibility** | Compliant with WAI-ARIA 1.2 & WAI-ARIA APG Switch, Button (toggle), and Toolbar/Group patterns; **0 violations** in automated `axe-core` tests across all components and states. |
 | **SSR & Hydration** | Zero access to `window`, `document`, `navigator`, or `matchMedia` during module evaluation or initial component render; deterministic SSR HTML markup with zero hydration mismatch warnings across React 18/19, Vue 3, Svelte 5, and Next.js. |
 | **Bundle Size** | Respect `size-baseline.json` regression checks (`X31`): target `<= 3.5 KB` gzipped for `@zealakit/toggle` and `<= 4.0 KB` gzipped per adapter entry. |
-| **Runtime Dependencies** | `dependencies: {}` across all 5 packages; `@zealakit/ui-engine` (`^1.0.0-beta.2`) and framework runtimes declared strictly in `peerDependencies`. |
+| **Runtime Dependencies** | `dependencies: {}` across all 5 packages; `@zealakit/ui-engine` (`^1.0.0-beta.3`) and framework runtimes declared strictly in `peerDependencies`. |
 | **Security & Static Safety** | Pass `check:html-sinks` (zero `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `{@html`, `setAttribute("style")`, `eval`), `check:engine-usage`, `check:dom-private`, `check:isolation`, `check:file-names`. |
 | **Browser & Runtime Support** | Node `>=20` for SSR/tests; evergreen Chromium, Firefox, and Safari (desktop & mobile touch) for DOM/pointer/keyboard behavior. |
 
