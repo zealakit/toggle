@@ -1,0 +1,14 @@
+# @zealakit/toggle
+
+[English](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.vi-VN.md) | [中文](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.zh-CN.md) | [Русский](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.ru-RU.md) | [Español](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.es-ES.md) | [日本語](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.lo-LA.md) | [Français](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/toggle/blob/main/docs/packages/core/overview.de-DE.md)
+
+![Toggle cover](https://github.com/zealakit/toggle/blob/main/assets/images/toggle-cover.jpg?raw=true)
+
+> **Note**
+> Ядро без привязки к фреймворку для Zealakit Toggle (`Switch`, `ToggleButton`, `ToggleGroup`).
+
+## Installation
+
+```bash
+npm install @zealakit/ui-engine @zealakit/toggle
+```
