@@ -1,41 +1,41 @@
 {
   "name": "@zealakit/toggle",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": false,
   "description": "Framework-free kernel for Zealakit Toggle: Switch, ToggleButton, and ToggleGroup state machines, value reducers, and prop getters.",
   "keywords": [
-    "toggle",
+    "a11y",
+    "accessibility",
+    "core",
+    "headless",
     "switch",
+    "toggle",
     "toggle-button",
     "toggle-group",
-    "headless",
-    "accessibility",
-    "a11y",
     "ui",
-    "zealakit",
-    "core"
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/toggle#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/toggle/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/toggle.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/zealakit/toggle#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/toggle/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -49,17 +49,6 @@
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "dependencies": {},
-  "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
-  },
-  "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
-    "happy-dom": "^21.0.4"
-  },
   "publishConfig": {
     "access": "public"
   },
@@ -70,5 +59,16 @@
     "test": "pnpm build && node --test tests/*.test.ts && node --import ./tests/setup.ts --test tests/dom/*.test.ts",
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "happy-dom": "^21.0.4"
+  },
+  "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

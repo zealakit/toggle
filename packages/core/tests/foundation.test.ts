@@ -71,7 +71,11 @@ describe("@zealakit/toggle foundation", () => {
     assert.equal(CONTRACT_VERSION, "1.0.0");
     assert.deepEqual(
       toReactProps({ tabindex: 0, readonly: true, "aria-checked": "true" }),
-      { tabIndex: 0, readOnly: true, "aria-checked": "true" },
+      {
+        tabIndex: 0,
+        readOnly: true,
+        "aria-checked": "true",
+      },
     );
   });
 

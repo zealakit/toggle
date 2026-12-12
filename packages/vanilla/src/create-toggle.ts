@@ -40,10 +40,11 @@ function depthOf(element: Element): number {
 }
 
 function collectRoots(scope: ParentNode, selector: string): HTMLElement[] {
+  const descendants = Array.from(scope.querySelectorAll<HTMLElement>(selector));
   const roots =
     scope instanceof Element && scope.matches(selector)
-      ? [scope as HTMLElement]
-      : Array.from(scope.querySelectorAll<HTMLElement>(selector));
+      ? [scope as HTMLElement, ...descendants]
+      : descendants;
   return roots.sort((a, b) => depthOf(b) - depthOf(a));
 }
 

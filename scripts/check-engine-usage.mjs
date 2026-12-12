@@ -90,7 +90,10 @@ for (const name of PACKAGES) {
         `${name}: imports ${ENGINE} but has no peerDependencies entry`,
       );
     } else {
-      const internal = srcText.includes(`${ENGINE}/internal`);
+      const internal =
+        /(?:from\s+|import\s*\(?\s*|require\s*\(\s*)["']@zealakit\/ui-engine\/internal["']/.test(
+          srcText,
+        );
       const expected = expectedEnginePeer(internal);
       if (peer !== expected) {
         fail(
@@ -141,7 +144,7 @@ for (const name of PACKAGES) {
     const source = readFileSync(file, "utf8");
 
     for (const match of source.matchAll(
-      /(?:from\s+|import\s*\()\s*["']([^"']*@zealakit\/ui-engine[^"']*)["']/g,
+      /(?:from\s+|import\s*\(?\s*|require\s*\(\s*)["']([^"']*@zealakit\/ui-engine[^"']*)["']/g,
     )) {
       const specifier = match[1];
       if (!PUBLIC_SUBPATHS.has(specifier)) {

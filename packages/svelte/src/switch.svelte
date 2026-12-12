@@ -47,6 +47,7 @@ const buildOptions = (): SwitchOptions => ({
 
 const controller = untrack(() => createSwitchController(buildOptions()));
 let switchState = $state(controller.store.get());
+let syncVersion = $state(0);
 
 $effect(() => {
   const unsub = controller.store.subscribe((next) => {
@@ -57,6 +58,9 @@ $effect(() => {
 
 $effect(() => {
   controller.sync(buildOptions());
+  untrack(() => {
+    syncVersion += 1;
+  });
 });
 
 let buttonEl = $state<HTMLButtonElement | null>(null);
@@ -73,16 +77,19 @@ $effect(() => {
 
 const switchProps = $derived.by(() => {
   void switchState;
+  void syncVersion;
   return controller.getSwitchProps();
 });
 
 const thumbProps = $derived.by(() => {
   void switchState;
+  void syncVersion;
   return controller.getSwitchThumbProps();
 });
 
 const inputProps = $derived.by(() => {
   void switchState;
+  void syncVersion;
   return controller.getSwitchInputProps();
 });
 

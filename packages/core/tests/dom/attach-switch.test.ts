@@ -170,4 +170,44 @@ describe("@zealakit/toggle attachSwitch (DOM)", () => {
     label.click();
     assert.equal(onCheckedChange.mock.calls.length, 1);
   });
+
+  test("controlled Switch announces only when parent commits checked change", async () => {
+    const announced: boolean[] = [];
+    const button = document.createElement("button");
+    button.setAttribute("aria-label", "Controlled switch");
+    document.body.appendChild(button);
+
+    let accept = false;
+    let current = false;
+    const announceFn = (next: boolean) => {
+      announced.push(next);
+      return next ? "On" : "Off";
+    };
+    const ctrl = createSwitchController({
+      checked: current,
+      announce: announceFn,
+      onCheckedChange: (next) => {
+        if (!accept) return;
+        current = next;
+        queueMicrotask(() => {
+          ctrl.sync({ checked: current, announce: announceFn });
+        });
+      },
+    });
+    syncSwitchDom(ctrl, button, null);
+    const detach = attachSwitch({ button, controller: ctrl });
+
+    // Rejected controlled click: no announcement
+    button.click();
+    await Promise.resolve();
+    assert.deepEqual(announced, []);
+
+    // Accepted controlled click: announces once on commit
+    accept = true;
+    button.click();
+    await Promise.resolve();
+    assert.deepEqual(announced, [true]);
+
+    detach();
+  });
 });

@@ -1,44 +1,44 @@
 {
   "name": "@zealakit/toggle-svelte",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for Svelte.",
   "keywords": [
-    "toggle",
+    "a11y",
+    "accessibility",
+    "headless",
+    "svelte",
+    "svelte-component",
+    "svelte5",
     "switch",
+    "toggle",
     "toggle-button",
     "toggle-group",
-    "headless",
-    "accessibility",
-    "a11y",
     "ui",
-    "zealakit",
-    "svelte",
-    "svelte5",
-    "svelte-component"
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/toggle#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/toggle/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/toggle.git",
     "directory": "packages/svelte"
   },
-  "homepage": "https://github.com/zealakit/toggle#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/toggle/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": [
-    "**/*.svelte"
-  ],
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.svelte"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -47,24 +47,6 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
-  },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "dependencies": {},
-  "peerDependencies": {
-    "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
-    "svelte": "^5.20.0"
-  },
-  "devDependencies": {
-    "@sveltejs/package": "^3.0.3",
-    "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
-    "axe-core": "^4.14.1",
-    "happy-dom": "^21.0.4",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9"
   },
   "publishConfig": {
     "access": "public"
@@ -76,5 +58,23 @@
     "test": "pnpm build && node --conditions=browser --import ./tests/setup.ts --test tests/*.test.ts",
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@sveltejs/package": "^3.0.3",
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9"
+  },
+  "peerDependencies": {
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "svelte": "^5.20.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

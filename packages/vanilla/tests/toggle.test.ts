@@ -104,6 +104,36 @@ describe("@zealakit/toggle-vanilla", () => {
       }),
     );
     assert.equal(document.activeElement, b2);
+
+    // Disabling then re-enabling the group must not permanently disable non-disabled items
+    grpInst.update({ disabled: true });
+    assert.equal(b1.disabled, true);
+    assert.equal(b2.disabled, true);
+    grpInst.update({ disabled: false });
+    assert.equal(b1.disabled, false);
+    assert.equal(b2.disabled, false);
+
     grpInst.destroy();
+  });
+
+  test("createToggle initializes nested primitives when scope itself matches selector", () => {
+    const outer = document.createElement("div");
+    outer.setAttribute("data-toggle-group", "");
+    outer.innerHTML = `
+      <button data-toggle-group-item data-value="o1">O1</button>
+      <div data-toggle-group>
+        <button data-toggle-group-item data-value="i1">I1</button>
+        <button data-toggle-group-item data-value="i2">I2</button>
+      </div>
+    `;
+    document.body.appendChild(outer);
+
+    const ctrl = createToggle(outer);
+    const innerButtons = outer.querySelectorAll<HTMLButtonElement>(
+      "[data-toggle-group] [data-toggle-group-item]",
+    );
+    innerButtons[0]?.click();
+    assert.equal(innerButtons[0]?.getAttribute("aria-pressed"), "true");
+    ctrl.destroy();
   });
 });

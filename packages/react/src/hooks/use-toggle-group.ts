@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -47,8 +48,35 @@ export function useToggleGroup(
   const containerRef = useRef<HTMLDivElement | null>(null);
   const attachRef = useRef<AttachToggleGroupHandle | null>(null);
 
+  const [optionsRevision, bumpOptionsRevision] = useReducer(
+    (n: number) => n + 1,
+    0,
+  );
+
   useIsomorphicLayoutEffect(() => {
+    const prevState = controller.store.get();
+    const prev = controller.getResolved();
     controller.sync(options);
+    const next = controller.getResolved();
+    const rovingChanged =
+      prev.rovingFocus !== next.rovingFocus ||
+      prev.orientation !== next.orientation ||
+      prev.dir !== next.dir ||
+      prev.wrap !== next.wrap;
+    if (rovingChanged) {
+      attachRef.current?.refresh();
+    }
+    if (
+      controller.store.get() === prevState &&
+      (rovingChanged ||
+        prev.disabled !== next.disabled ||
+        prev.id !== next.id ||
+        prev.ariaLabel !== next.ariaLabel ||
+        prev.ariaLabelledBy !== next.ariaLabelledBy ||
+        prev.ariaDescribedBy !== next.ariaDescribedBy)
+    ) {
+      bumpOptionsRevision();
+    }
   });
 
   useIsomorphicLayoutEffect(() => {
@@ -77,8 +105,11 @@ export function useToggleGroup(
   }, []);
 
   const getItemProps = useCallback(
-    (item: ToggleGroupItemInput) => toReactProps(controller.getItemProps(item)),
-    [controller],
+    (item: ToggleGroupItemInput) => {
+      void optionsRevision;
+      return toReactProps(controller.getItemProps(item));
+    },
+    [controller, optionsRevision],
   );
 
   return {

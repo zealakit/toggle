@@ -121,12 +121,23 @@ export const ToggleGroup = defineComponent({
 
     const controller = createToggleGroupController(buildOptions());
     const state = ref(controller.store.get());
+    const optionsVersion = ref(0);
     const unsub = controller.store.subscribe((next) => {
       state.value = next;
     });
 
     const containerRef = ref<HTMLDivElement | null>(null);
     let attachHandle: AttachToggleGroupHandle | null = null;
+
+    let refreshPending = false;
+    const scheduleRefresh = () => {
+      if (refreshPending) return;
+      refreshPending = true;
+      queueMicrotask(() => {
+        refreshPending = false;
+        attachHandle?.refresh();
+      });
+    };
 
     watch(
       () => [
@@ -140,9 +151,21 @@ export const ToggleGroup = defineComponent({
         props.rovingFocus,
         props.announce,
         props.announcePoliteness,
+        attrs.id,
       ],
       () => {
+        const prev = controller.getResolved();
         controller.sync(buildOptions());
+        const next = controller.getResolved();
+        optionsVersion.value += 1;
+        if (
+          prev.rovingFocus !== next.rovingFocus ||
+          prev.orientation !== next.orientation ||
+          prev.dir !== next.dir ||
+          prev.wrap !== next.wrap
+        ) {
+          scheduleRefresh();
+        }
       },
     );
 
@@ -161,31 +184,26 @@ export const ToggleGroup = defineComponent({
       unsub();
     });
 
-    let refreshPending = false;
-    const scheduleRefresh = () => {
-      if (refreshPending) return;
-      refreshPending = true;
-      queueMicrotask(() => {
-        refreshPending = false;
-        attachHandle?.refresh();
-      });
-    };
-
     provide(ToggleGroupContextKey, {
       state,
-      getItemProps: (item) =>
-        controller.getItemProps(item) as Record<string, unknown>,
+      getItemProps: (item) => {
+        void optionsVersion.value;
+        return controller.getItemProps(item) as Record<string, unknown>;
+      },
       refresh: scheduleRefresh,
     });
 
     return () => {
       void state.value;
+      void optionsVersion.value;
       return h(
         "div",
         mergeProps(
           attrs,
           controller.getGroupProps() as Record<string, unknown>,
-          { ref: containerRef },
+          {
+            ref: containerRef,
+          },
         ),
         slots.default?.(),
       );

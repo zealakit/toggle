@@ -106,6 +106,8 @@ export function initToggleGroup(
       },
     );
 
+  const intrinsicDisabled = new WeakMap<HTMLButtonElement, boolean>();
+
   const syncDom = (): void => {
     syncElementProps(root, controller.getGroupProps(), GROUP_KEYS);
     for (const item of getOwnedItems()) {
@@ -114,9 +116,12 @@ export function initToggleGroup(
         item.getAttribute("value") ??
         item.textContent?.trim() ??
         "";
+      const explicitDisabled = parseBoolAttr(item, "data-item-disabled");
+      if (!intrinsicDisabled.has(item)) {
+        intrinsicDisabled.set(item, item.hasAttribute("disabled"));
+      }
       const itemDisabled =
-        parseBoolAttr(item, "data-item-disabled") ??
-        item.hasAttribute("disabled");
+        explicitDisabled ?? intrinsicDisabled.get(item) ?? false;
       syncElementProps(
         item,
         controller.getItemProps({ value, disabled: itemDisabled }),

@@ -6,7 +6,7 @@
 
 Headless, accessible `Switch`, `ToggleButton`, and `ToggleGroup` primitives for Vanilla TypeScript, React, Vue, and Svelte.
 
-Status: **`1.0.0-beta.1` — beta release.**
+Status: **`1.0.0-beta.2` — beta release.**
 
 > **Note**
 > Headless, accessible `Switch`, `ToggleButton`, and `ToggleGroup` primitives built on `@zealakit/ui-engine`.

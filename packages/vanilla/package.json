@@ -1,42 +1,42 @@
 {
   "name": "@zealakit/toggle-vanilla",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Headless Switch, ToggleButton, and ToggleGroup primitives for vanilla JavaScript and static HTML.",
   "keywords": [
-    "toggle",
+    "a11y",
+    "accessibility",
+    "headless",
+    "html",
+    "javascript",
     "switch",
+    "toggle",
     "toggle-button",
     "toggle-group",
-    "headless",
-    "accessibility",
-    "a11y",
     "ui",
-    "zealakit",
     "vanilla",
-    "javascript",
-    "html"
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/toggle#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/toggle/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/toggle.git",
     "directory": "packages/vanilla"
   },
-  "homepage": "https://github.com/zealakit/toggle#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/toggle/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -44,19 +44,6 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
-  },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "dependencies": {},
-  "peerDependencies": {
-    "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
-  },
-  "devDependencies": {
-    "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
-    "happy-dom": "^21.0.4"
   },
   "publishConfig": {
     "access": "public"
@@ -68,5 +55,18 @@
     "test": "pnpm build && node --import ./tests/setup.ts --test tests/*.test.ts",
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "happy-dom": "^21.0.4"
+  },
+  "peerDependencies": {
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

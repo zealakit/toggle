@@ -235,4 +235,84 @@ describe("@zealakit/toggle attachToggleGroup (DOM)", () => {
     assert.deepEqual(announced[0], []);
     uncontrolled.destroy();
   });
+
+  test("controlled ToggleGroup announces when parent commits new value", async () => {
+    const announced: Array<string | string[] | null> = [];
+    let current: string[] = ["bold"];
+    const group = mountGroup([{ value: "bold" }, { value: "italic" }], {
+      type: "multiple",
+      value: current,
+      announce: (next) => {
+        announced.push(next);
+        return `selected ${Array.isArray(next) ? next.join(",") : String(next)}`;
+      },
+      onValueChange: (next) => {
+        current = next;
+        queueMicrotask(() => {
+          group.ctrl.sync({
+            type: "multiple",
+            value: current,
+            announce: (v) => {
+              announced.push(v);
+              return `selected ${Array.isArray(v) ? v.join(",") : String(v)}`;
+            },
+          });
+        });
+      },
+    });
+
+    group.buttons[1]?.click();
+    await Promise.resolve();
+    assert.equal(announced.length, 1);
+    assert.deepEqual(announced[0], ["bold", "italic"]);
+    group.destroy();
+  });
+
+  test("refresh reconfigures rovingFocus on orientation/rovingFocus change and preserves cross-axis key bubbling", () => {
+    const parentReceived: string[] = [];
+    const wrapper = document.createElement("div");
+    wrapper.addEventListener("keydown", (e) => {
+      parentReceived.push(e.key);
+    });
+    document.body.appendChild(wrapper);
+
+    const group = mountGroup([{ value: "a" }, { value: "b" }], {
+      orientation: "horizontal",
+      rovingFocus: true,
+    });
+    wrapper.appendChild(group.container);
+
+    // Horizontal group should NOT swallow ArrowDown from ancestor
+    group.buttons[0]?.focus();
+    group.buttons[0]?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    assert.deepEqual(parentReceived, ["ArrowDown"]);
+
+    // Switch to vertical and refresh: ArrowDown should now move focus and stop propagation
+    group.ctrl.sync({ orientation: "vertical", rovingFocus: true });
+    group.handle.refresh();
+    group.buttons[0]?.focus();
+    group.buttons[0]?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    assert.equal(document.activeElement, group.buttons[1]);
+    assert.deepEqual(parentReceived, ["ArrowDown"]);
+
+    // Disable rovingFocus and refresh: all enabled items become tabIndex=0
+    group.ctrl.sync({ orientation: "vertical", rovingFocus: false });
+    group.handle.refresh();
+    assert.equal(group.buttons[0]?.tabIndex, 0);
+    assert.equal(group.buttons[1]?.tabIndex, 0);
+
+    group.destroy();
+  });
 });
