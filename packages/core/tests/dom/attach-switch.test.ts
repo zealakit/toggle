@@ -16,9 +16,11 @@ function syncSwitchDom(
   button.setAttribute("data-state", props["data-state"]);
   if (props["aria-invalid"]) button.setAttribute("aria-invalid", "true");
   else button.removeAttribute("aria-invalid");
-  if (props["data-hovered"] !== undefined) button.setAttribute("data-hovered", "");
+  if (props["data-hovered"] !== undefined)
+    button.setAttribute("data-hovered", "");
   else button.removeAttribute("data-hovered");
-  if (props["data-pressed"] !== undefined) button.setAttribute("data-pressed", "");
+  if (props["data-pressed"] !== undefined)
+    button.setAttribute("data-pressed", "");
   else button.removeAttribute("data-pressed");
   if (props["data-focus-visible"] !== undefined)
     button.setAttribute("data-focus-visible", "");
@@ -33,7 +35,8 @@ function syncSwitchDom(
     input.required = Boolean(inputProps.required);
     input.disabled = Boolean(inputProps.disabled);
     if (inputProps.name !== undefined) input.name = inputProps.name;
-    if (inputProps.form !== undefined) input.setAttribute("form", inputProps.form);
+    if (inputProps.form !== undefined)
+      input.setAttribute("form", inputProps.form);
   }
 }
 
@@ -61,7 +64,11 @@ describe("@zealakit/toggle attachSwitch (DOM)", () => {
     const detach = attachSwitch({ button, controller: ctrl });
 
     button.dispatchEvent(
-      new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }),
+      new KeyboardEvent("keydown", {
+        key: " ",
+        bubbles: true,
+        cancelable: true,
+      }),
     );
     assert.equal(button.getAttribute("data-pressed"), "");
     button.dispatchEvent(
@@ -112,7 +119,9 @@ describe("@zealakit/toggle attachSwitch (DOM)", () => {
       defaultChecked: false,
     });
     syncSwitchDom(ctrl, button, input);
-    const unsub = ctrl.store.subscribe(() => syncSwitchDom(ctrl, button, input));
+    const unsub = ctrl.store.subscribe(() =>
+      syncSwitchDom(ctrl, button, input),
+    );
     const detach = attachSwitch({ button, input, controller: ctrl });
 
     assert.equal(new FormData(form).get("accept"), null);
@@ -160,5 +169,45 @@ describe("@zealakit/toggle attachSwitch (DOM)", () => {
     detach();
     label.click();
     assert.equal(onCheckedChange.mock.calls.length, 1);
+  });
+
+  test("controlled Switch announces only when parent commits checked change", async () => {
+    const announced: boolean[] = [];
+    const button = document.createElement("button");
+    button.setAttribute("aria-label", "Controlled switch");
+    document.body.appendChild(button);
+
+    let accept = false;
+    let current = false;
+    const announceFn = (next: boolean) => {
+      announced.push(next);
+      return next ? "On" : "Off";
+    };
+    const ctrl = createSwitchController({
+      checked: current,
+      announce: announceFn,
+      onCheckedChange: (next) => {
+        if (!accept) return;
+        current = next;
+        queueMicrotask(() => {
+          ctrl.sync({ checked: current, announce: announceFn });
+        });
+      },
+    });
+    syncSwitchDom(ctrl, button, null);
+    const detach = attachSwitch({ button, controller: ctrl });
+
+    // Rejected controlled click: no announcement
+    button.click();
+    await Promise.resolve();
+    assert.deepEqual(announced, []);
+
+    // Accepted controlled click: announces once on commit
+    accept = true;
+    button.click();
+    await Promise.resolve();
+    assert.deepEqual(announced, [true]);
+
+    detach();
   });
 });

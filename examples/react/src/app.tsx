@@ -8,7 +8,9 @@ import {
 
 export function App() {
   const [notifications, setNotifications] = useState(true);
-  const [formResult, setFormResult] = useState("Submit or reset the form to inspect FormData.");
+  const [formResult, setFormResult] = useState(
+    "Submit or reset the form to inspect FormData.",
+  );
   const [pinned, setPinned] = useState(true);
   const [muted, setMuted] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);

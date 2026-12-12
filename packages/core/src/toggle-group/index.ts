@@ -14,14 +14,8 @@ export {
   type ToggleGroupOrientation,
   type ToggleGroupSingleOptions,
 } from "./options.js";
-export {
-  createToggleGroupState,
-  type ToggleGroupState,
-} from "./state.js";
-export {
-  toggleGroupReducer,
-  type ToggleGroupEvent,
-} from "./reducer.js";
+export { createToggleGroupState, type ToggleGroupState } from "./state.js";
+export { toggleGroupReducer, type ToggleGroupEvent } from "./reducer.js";
 export {
   getToggleGroupItemProps,
   getToggleGroupProps,

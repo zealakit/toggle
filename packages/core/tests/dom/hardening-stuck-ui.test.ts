@@ -36,7 +36,11 @@ describe("Plan 06 — Stuck-UI Edge Cases (TEST-TG-STUCK-01..08)", () => {
 
     // Hold Space then blur before keyup
     swBtn.dispatchEvent(
-      new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }),
+      new KeyboardEvent("keydown", {
+        key: " ",
+        bubbles: true,
+        cancelable: true,
+      }),
     );
     assert.equal(swCtrl.getSwitchProps()["data-pressed"], "");
     swBtn.dispatchEvent(new FocusEvent("blur"));

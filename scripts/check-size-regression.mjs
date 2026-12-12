@@ -21,7 +21,7 @@ function gzipSize(dir) {
     for (const entry of readdirSync(current)) {
       const full = path.join(current, entry);
       if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith(".js")) files.push(full);
+      else if (/\.(?:js|mjs|cjs|svelte)$/.test(entry)) files.push(full);
     }
   };
   walk(dir);
@@ -42,20 +42,21 @@ for (const name of readdirSync(packagesDir)) {
   if (manifest.private === true) continue;
   const entry = path.join(packageDir, "dist", "index.js");
   if (!existsSync(entry)) {
-    console.error(`${path.relative(rootDir, entry)}: missing — run build first`);
+    console.error(
+      `${path.relative(rootDir, entry)}: missing — run build first`,
+    );
     process.exit(1);
   }
   measured[manifest.name] = { gzip: gzipSize(path.join(packageDir, "dist")) };
 }
 
 if (WRITE) {
-  const previous = existsSync(baselinePath)
-    ? (JSON.parse(readFileSync(baselinePath, "utf8")).packages ?? {})
-    : {};
-  const packages = { ...previous, ...measured };
+  const sortedPackages = Object.fromEntries(
+    Object.entries(measured).sort(([a], [b]) => a.localeCompare(b)),
+  );
   writeFileSync(
     baselinePath,
-    `${JSON.stringify({ note: "gzip bytes of each published entry (X31). Regenerate with --write.", packages }, null, 2)}\n`,
+    `${JSON.stringify({ note: "gzip bytes of each published entry (X31). Regenerate with --write.", packages: sortedPackages }, null, 2)}\n`,
   );
   console.log(
     `check-size-regression: wrote ${Object.keys(measured).length} baseline entries.`,
@@ -64,15 +65,26 @@ if (WRITE) {
 }
 
 if (!existsSync(baselinePath)) {
-  console.log("check-size-regression: size-baseline.json not yet written (skipping until Plan 05).");
-  process.exit(0);
+  console.error(
+    "check-size-regression: size-baseline.json is missing — regenerate with --write.",
+  );
+  process.exit(1);
 }
 
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8")).packages ?? {};
 const failures = [];
 for (const [name, { gzip }] of Object.entries(measured)) {
   const reference = baseline[name]?.gzip;
-  if (typeof reference !== "number") continue;
+  if (
+    typeof reference !== "number" ||
+    !Number.isFinite(reference) ||
+    reference < 0
+  ) {
+    failures.push(
+      `${name}: missing valid baseline entry in size-baseline.json`,
+    );
+    continue;
+  }
   const budget = sizeBudget(reference);
   if (gzip > budget) {
     failures.push(

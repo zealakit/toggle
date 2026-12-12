@@ -1,6 +1,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -37,8 +38,23 @@ export function useToggleButton(
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
+  const [, forceRender] = useReducer((n: number) => n + 1, 0);
+
   useIsomorphicLayoutEffect(() => {
+    const prevState = controller.store.get();
+    const prev = controller.getResolved();
     controller.sync(options);
+    const next = controller.getResolved();
+    if (
+      controller.store.get() === prevState &&
+      (prev.disabled !== next.disabled ||
+        prev.id !== next.id ||
+        prev.ariaLabel !== next.ariaLabel ||
+        prev.ariaLabelledBy !== next.ariaLabelledBy ||
+        prev.ariaDescribedBy !== next.ariaDescribedBy)
+    ) {
+      forceRender();
+    }
   });
 
   useIsomorphicLayoutEffect(() => {

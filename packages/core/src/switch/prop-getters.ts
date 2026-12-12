@@ -1,7 +1,4 @@
-import {
-  TOGGLE_SLOTS,
-  boolAttr,
-} from "../attributes/index.js";
+import { TOGGLE_SLOTS, boolAttr } from "../attributes/index.js";
 import { visuallyHiddenStyle } from "../shared/index.js";
 import type { ResolvedSwitchOptions } from "./options.js";
 import type { SwitchState } from "./state.js";

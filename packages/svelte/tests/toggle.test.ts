@@ -21,8 +21,12 @@ describe("@zealakit/toggle-svelte", () => {
     mounted.push(mount(ToggleSuite, { target, props: { onCheckedChange } }));
     flushSync();
 
-    const sw = target.querySelector('[data-slot="switch"]') as HTMLButtonElement;
-    const thumb = target.querySelector('[data-slot="switch-thumb"]') as HTMLElement;
+    const sw = target.querySelector(
+      '[data-slot="switch"]',
+    ) as HTMLButtonElement;
+    const thumb = target.querySelector(
+      '[data-slot="switch-thumb"]',
+    ) as HTMLElement;
     assert.equal(sw.getAttribute("aria-checked"), "false");
     assert.equal(thumb.getAttribute("data-state"), "unchecked");
 
@@ -32,7 +36,9 @@ describe("@zealakit/toggle-svelte", () => {
     assert.equal(thumb.getAttribute("data-state"), "checked");
     assert.equal(onCheckedChange.mock.calls.length, 1);
 
-    const tb = target.querySelector('[data-slot="toggle"]') as HTMLButtonElement;
+    const tb = target.querySelector(
+      '[data-slot="toggle"]',
+    ) as HTMLButtonElement;
     assert.equal(tb.getAttribute("aria-pressed"), "false");
     tb.click();
     flushSync();
@@ -40,7 +46,9 @@ describe("@zealakit/toggle-svelte", () => {
     assert.equal(tb.getAttribute("data-state"), "on");
 
     const items = Array.from(
-      target.querySelectorAll<HTMLButtonElement>('[data-slot="toggle-group-item"]'),
+      target.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="toggle-group-item"]',
+      ),
     );
     assert.equal(items[0]?.getAttribute("aria-pressed"), "true");
     items[0]?.click();

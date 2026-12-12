@@ -1,42 +1,42 @@
 {
   "name": "@zealakit/toggle-vue",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for Vue.",
   "keywords": [
-    "toggle",
+    "a11y",
+    "accessibility",
+    "headless",
     "switch",
+    "toggle",
     "toggle-button",
     "toggle-group",
-    "headless",
-    "accessibility",
-    "a11y",
     "ui",
-    "zealakit",
     "vue",
+    "vue-component",
     "vue3",
-    "vue-component"
+    "zealakit"
   ],
-  "author": "nqhed - Huy Ed. Nguyen",
+  "homepage": "https://github.com/zealakit/toggle#readme",
+  "bugs": {
+    "url": "https://github.com/zealakit/toggle/issues"
+  },
   "license": "MIT",
+  "author": "nqhed - Huy Ed. Nguyen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/toggle.git",
     "directory": "packages/vue"
   },
-  "homepage": "https://github.com/zealakit/toggle#readme",
-  "bugs": {
-    "url": "https://github.com/zealakit/toggle/issues"
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -44,23 +44,6 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
-  },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "dependencies": {},
-  "peerDependencies": {
-    "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
-    "vue": "^3.5.0"
-  },
-  "devDependencies": {
-    "@vue/test-utils": "^2.6.0",
-    "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
-    "axe-core": "^4.14.1",
-    "happy-dom": "^21.0.4",
-    "vue": "^3.5.47"
   },
   "publishConfig": {
     "access": "public"
@@ -72,5 +55,22 @@
     "test": "pnpm build && node --import ./tests/setup.ts --test tests/*.test.ts",
     "clean": "rm -rf dist",
     "prepack": "pnpm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "@zealakit/toggle": "workspace:^",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

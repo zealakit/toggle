@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   h,
   mergeProps,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -78,6 +79,7 @@ export const Switch = defineComponent({
 
     const controller = createSwitchController(buildOptions());
     const state = ref(controller.store.get());
+    const optionsVersion = ref(0);
     const unsub = controller.store.subscribe((next) => {
       state.value = next;
     });
@@ -85,11 +87,12 @@ export const Switch = defineComponent({
     const buttonRef = ref<HTMLButtonElement | null>(null);
     const inputRef = ref<HTMLInputElement | null>(null);
     let detach: (() => void) | null = null;
+    let mounted = false;
 
     const reattach = () => {
       detach?.();
       detach = null;
-      if (buttonRef.value !== null) {
+      if (mounted && buttonRef.value !== null) {
         detach = attachSwitch({
           button: buttonRef.value,
           input: inputRef.value,
@@ -115,17 +118,22 @@ export const Switch = defineComponent({
       () => {
         const hadInput = controller.shouldRenderInput();
         controller.sync(buildOptions());
+        optionsVersion.value += 1;
         if (hadInput !== controller.shouldRenderInput()) {
-          reattach();
+          void nextTick(() => {
+            reattach();
+          });
         }
       },
     );
 
     onMounted(() => {
+      mounted = true;
       reattach();
     });
 
     onBeforeUnmount(() => {
+      mounted = false;
       detach?.();
       detach = null;
       unsub();
@@ -133,6 +141,7 @@ export const Switch = defineComponent({
 
     const thumbProps = computed(() => {
       void state.value;
+      void optionsVersion.value;
       return controller.getSwitchThumbProps() as Record<string, unknown>;
     });
 
@@ -140,6 +149,7 @@ export const Switch = defineComponent({
 
     return () => {
       void state.value;
+      void optionsVersion.value;
       const swProps = controller.getSwitchProps() as Record<string, unknown>;
       const inputProps = controller.getSwitchInputProps();
 

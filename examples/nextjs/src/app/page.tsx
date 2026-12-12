@@ -8,8 +8,8 @@ export default function HomePage() {
         <h1>Toggle Primitives Showcase</h1>
         <p className="subtitle">
           SSR-safe <code>Switch</code>, <code>ToggleButton</code>, and{" "}
-          <code>ToggleGroup</code> hydrated inside a <code>&quot;use client&quot;</code>{" "}
-          boundary.
+          <code>ToggleGroup</code> hydrated inside a{" "}
+          <code>&quot;use client&quot;</code> boundary.
         </p>
       </header>
       <ToggleShowcase />

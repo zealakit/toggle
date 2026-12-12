@@ -36,6 +36,7 @@ const buildOptions = (): ToggleButtonOptions => ({
 
 const controller = untrack(() => createToggleButtonController(buildOptions()));
 let buttonState = $state(controller.store.get());
+let syncVersion = $state(0);
 
 $effect(() => {
   const unsub = controller.store.subscribe((next) => {
@@ -46,6 +47,9 @@ $effect(() => {
 
 $effect(() => {
   controller.sync(buildOptions());
+  untrack(() => {
+    syncVersion += 1;
+  });
 });
 
 let buttonEl = $state<HTMLButtonElement | null>(null);
@@ -57,6 +61,7 @@ $effect(() => {
 
 const buttonProps = $derived.by(() => {
   void buttonState;
+  void syncVersion;
   return controller.getProps();
 });
 </script>

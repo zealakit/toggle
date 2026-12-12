@@ -5,25 +5,29 @@
       "adapter": "react",
       "behaviour": "Server render react markup, then hydrate: zero warnings and identical ids/aria",
       "status": "covered",
-      "owner": "04"
+      "owner": "04",
+      "test": "packages/react/tests/step-1b-hydration.test.ts"
     },
     {
       "adapter": "vue",
       "behaviour": "Server render vue markup, then hydrate: zero warnings and identical ids/aria",
       "status": "covered",
-      "owner": "04"
+      "owner": "04",
+      "test": "packages/vue/tests/step-1b-hydration.test.ts"
     },
     {
       "adapter": "svelte",
       "behaviour": "Compile built svelte components for server target without DOM globals",
       "status": "covered",
-      "owner": "04"
+      "owner": "04",
+      "test": "packages/svelte/tests/ssr-import.test.ts"
     },
     {
       "adapter": "vanilla",
       "behaviour": "Import the built entry with no window/document and create no page state",
       "status": "covered",
-      "owner": "04"
+      "owner": "04",
+      "test": "packages/vanilla/tests/ssr-import.test.ts"
     }
   ]
 }

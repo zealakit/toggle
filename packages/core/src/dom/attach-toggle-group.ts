@@ -13,6 +13,7 @@ import { isPrimaryPointer } from "@zealakit/ui-engine/pointer";
 import { TOGGLE_SLOTS } from "../attributes/index.js";
 import { devWarn } from "../shared/index.js";
 import type { ToggleGroupController } from "../toggle-group/index.js";
+import { multipleValuesEqual } from "../toggle-group/value.js";
 import { sortElementsByDomOrder } from "./dom-order.js";
 
 export type AttachToggleGroupOptions = {
@@ -48,7 +49,9 @@ export function attachToggleGroup(
     }
     const raw = options.getItems
       ? options.getItems()
-      : Array.from(container.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR));
+      : Array.from(
+          container.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR),
+        );
     const owned = raw.filter(
       (el) => el.isConnected && el.closest(GROUP_SELECTOR) === container,
     );
@@ -80,11 +83,24 @@ export function attachToggleGroup(
   };
 
   let roving: RovingFocusHandle | null = null;
-  const resolved = controller.getResolved();
+  let rovingConfig: {
+    rovingFocus: boolean;
+    orientation: string;
+    dir: string;
+    wrap: boolean;
+  } | null = null;
 
   const initRoving = (): void => {
+    roving?.destroy();
+    roving = null;
     const items = getOwnedItems();
     const currentResolved = controller.getResolved();
+    rovingConfig = {
+      rovingFocus: currentResolved.rovingFocus,
+      orientation: currentResolved.orientation,
+      dir: currentResolved.dir,
+      wrap: currentResolved.wrap,
+    };
     if (!currentResolved.rovingFocus) {
       for (const item of items) {
         item.tabIndex = isItemDisabled(item) ? -1 : 0;
@@ -114,7 +130,9 @@ export function attachToggleGroup(
 
   initRoving();
 
-  const findOwnedItem = (target: EventTarget | null): HTMLButtonElement | null => {
+  const findOwnedItem = (
+    target: EventTarget | null,
+  ): HTMLButtonElement | null => {
     if (target === null || !(target instanceof Element)) {
       return null;
     }
@@ -125,26 +143,58 @@ export function attachToggleGroup(
     return item;
   };
 
-  const maybeAnnounce = (prevVal: string | readonly string[] | null): void => {
-    const currentResolved = controller.getResolved();
-    const s = controller.store.get();
-    const nextVal =
-      currentResolved.type === "multiple" ? [...s.multipleValue] : s.singleValue;
-    if (prevVal === nextVal) {
-      return;
-    }
-    const message = controller.resolveAnnouncement(nextVal);
-    if (message !== null && message.trim() !== "") {
-      announce(message, { politeness: currentResolved.announcePoliteness });
-    }
-  };
-
   const readCurrentValue = (): string | readonly string[] | null => {
     const s = controller.store.get();
     return controller.getResolved().type === "multiple"
       ? s.multipleValue
       : s.singleValue;
   };
+
+  const valuesEqual = (
+    a: string | readonly string[] | null,
+    b: string | readonly string[] | null,
+  ): boolean => {
+    if (Array.isArray(a) && Array.isArray(b)) {
+      return multipleValuesEqual(a, b);
+    }
+    return Object.is(a, b);
+  };
+
+  let lastCommittedValue = readCurrentValue();
+  let pendingAnnounceToken = 0;
+
+  const armAnnouncement = (action: () => void): void => {
+    const token = pendingAnnounceToken + 1;
+    pendingAnnounceToken = token;
+    action();
+    if (pendingAnnounceToken === token) {
+      queueMicrotask(() => {
+        if (pendingAnnounceToken === token) {
+          pendingAnnounceToken = 0;
+        }
+      });
+    }
+  };
+
+  const stopStoreSub: Cleanup = controller.store.subscribe(() => {
+    const rawNext = readCurrentValue();
+    if (valuesEqual(lastCommittedValue, rawNext)) {
+      return;
+    }
+    lastCommittedValue = rawNext;
+    if (pendingAnnounceToken === 0) {
+      return;
+    }
+    pendingAnnounceToken = 0;
+    const currentResolved = controller.getResolved();
+    const nextVal = Array.isArray(rawNext)
+      ? [...rawNext]
+      : (rawNext as string | null);
+    const message = controller.resolveAnnouncement(nextVal);
+    if (message !== null && message.trim() !== "") {
+      announce(message, { politeness: currentResolved.announcePoliteness });
+    }
+  });
 
   const stopModality: Cleanup = subscribeModality((modality) => {
     controller.dispatch({ type: "MODALITY_CHANGE", modality });
@@ -190,7 +240,7 @@ export function attachToggleGroup(
     });
   };
 
-  const onPointerUpOrCancel = (event: PointerEvent): void => {
+  const onPointerUpOrCancel = (event: Event): void => {
     const item = findOwnedItem(event.target);
     const itemValue =
       item?.getAttribute("data-value") ??
@@ -198,10 +248,18 @@ export function attachToggleGroup(
     if (itemValue === null) return;
     controller.dispatch({
       type:
-        event.type === "pointercancel"
-          ? "ITEM_POINTER_CANCEL"
-          : "ITEM_POINTER_UP",
+        event.type === "pointerup" ? "ITEM_POINTER_UP" : "ITEM_POINTER_CANCEL",
       itemValue,
+    });
+  };
+
+  const onWindowPointerEnd = (event: PointerEvent): void => {
+    const activePress = controller.store.get().activePressValue;
+    if (activePress === null) return;
+    controller.dispatch({
+      type:
+        event.type === "pointerup" ? "ITEM_POINTER_UP" : "ITEM_POINTER_CANCEL",
+      itemValue: activePress,
     });
   };
 
@@ -254,25 +312,27 @@ export function attachToggleGroup(
     if (event.key === "Enter") {
       event.preventDefault();
       if (event.repeat) return;
-      const prevVal = readCurrentValue();
-      controller.dispatch({
-        type: "ITEM_KEY_ENTER_DOWN",
-        itemValue,
-        repeat: false,
-        composing: false,
-        itemDisabled,
+      armAnnouncement(() => {
+        controller.dispatch({
+          type: "ITEM_KEY_ENTER_DOWN",
+          itemValue,
+          repeat: false,
+          composing: false,
+          itemDisabled,
+        });
       });
-      maybeAnnounce(prevVal);
       return;
     }
 
+    const currentResolved = controller.getResolved();
     if (
-      event.key === "ArrowLeft" ||
-      event.key === "ArrowRight" ||
-      event.key === "ArrowUp" ||
-      event.key === "ArrowDown" ||
-      event.key === "Home" ||
-      event.key === "End"
+      currentResolved.rovingFocus &&
+      (event.key === "Home" ||
+        event.key === "End" ||
+        (currentResolved.orientation === "horizontal" &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight")) ||
+        (currentResolved.orientation === "vertical" &&
+          (event.key === "ArrowUp" || event.key === "ArrowDown")))
     ) {
       // Prevent ancestor ToggleGroup from handling keys from a nested ToggleGroup.
       event.stopPropagation();
@@ -290,13 +350,13 @@ export function attachToggleGroup(
 
     if (event.key === " ") {
       event.preventDefault();
-      const prevVal = readCurrentValue();
-      controller.dispatch({
-        type: "ITEM_KEY_SPACE_UP",
-        itemValue,
-        itemDisabled: isItemDisabled(item),
+      armAnnouncement(() => {
+        controller.dispatch({
+          type: "ITEM_KEY_SPACE_UP",
+          itemValue,
+          itemDisabled: isItemDisabled(item),
+        });
       });
-      maybeAnnounce(prevVal);
     }
   };
 
@@ -312,15 +372,16 @@ export function attachToggleGroup(
     if (itemValue === null) {
       return;
     }
-    const prevVal = readCurrentValue();
-    controller.dispatch({
-      type: "PRESS_ITEM",
-      itemValue,
-      itemDisabled: isItemDisabled(item),
+    armAnnouncement(() => {
+      controller.dispatch({
+        type: "PRESS_ITEM",
+        itemValue,
+        itemDisabled: isItemDisabled(item),
+      });
     });
-    maybeAnnounce(prevVal);
   };
 
+  const win = container.ownerDocument?.defaultView ?? null;
   container.addEventListener("pointerover", onPointerOver);
   container.addEventListener("pointerout", onPointerOut);
   container.addEventListener("pointerdown", onPointerDown);
@@ -332,6 +393,8 @@ export function attachToggleGroup(
   container.addEventListener("keydown", onKeyDown);
   container.addEventListener("keyup", onKeyUp);
   container.addEventListener("click", onClick);
+  win?.addEventListener("pointerup", onWindowPointerEnd);
+  win?.addEventListener("pointercancel", onWindowPointerEnd);
 
   let active = true;
   return {
@@ -340,9 +403,20 @@ export function attachToggleGroup(
         return;
       }
       cachedItems = null;
+      const currentResolved = controller.getResolved();
+      const configChanged =
+        rovingConfig === null ||
+        rovingConfig.rovingFocus !== currentResolved.rovingFocus ||
+        rovingConfig.orientation !== currentResolved.orientation ||
+        rovingConfig.dir !== currentResolved.dir ||
+        rovingConfig.wrap !== currentResolved.wrap;
+      if (configChanged) {
+        initRoving();
+        return;
+      }
       if (roving !== null) {
         roving.refresh();
-      } else if (!resolved.rovingFocus) {
+      } else if (!currentResolved.rovingFocus) {
         for (const item of getOwnedItems()) {
           item.tabIndex = isItemDisabled(item) ? -1 : 0;
         }
@@ -354,9 +428,12 @@ export function attachToggleGroup(
       }
       active = false;
       cachedItems = null;
+      pendingAnnounceToken = 0;
+      stopStoreSub();
       stopModality();
       roving?.destroy();
       roving = null;
+      rovingConfig = null;
       container.removeEventListener("pointerover", onPointerOver);
       container.removeEventListener("pointerout", onPointerOut);
       container.removeEventListener("pointerdown", onPointerDown);
@@ -368,6 +445,8 @@ export function attachToggleGroup(
       container.removeEventListener("keydown", onKeyDown);
       container.removeEventListener("keyup", onKeyUp);
       container.removeEventListener("click", onClick);
+      win?.removeEventListener("pointerup", onWindowPointerEnd);
+      win?.removeEventListener("pointercancel", onWindowPointerEnd);
     },
   };
 }

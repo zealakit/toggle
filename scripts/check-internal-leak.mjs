@@ -46,7 +46,9 @@ for (const name of readdirSync(packagesDir)) {
     }
   }
   if (!existsSync(path.join(packageDir, "dist"))) {
-    failures.push(`${path.relative(rootDir, packageDir)}: no dist — run build first`);
+    failures.push(
+      `${path.relative(rootDir, packageDir)}: no dist — run build first`,
+    );
   }
 }
 

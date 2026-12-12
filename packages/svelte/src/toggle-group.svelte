@@ -75,6 +75,7 @@ const buildOptions = (): ToggleGroupOptions => {
 
 const controller = untrack(() => createToggleGroupController(buildOptions()));
 let groupState = $state(controller.store.get());
+let syncVersion = $state(0);
 
 $effect(() => {
   const unsub = controller.store.subscribe((next) => {
@@ -84,7 +85,20 @@ $effect(() => {
 });
 
 $effect(() => {
+  const prev = controller.getResolved();
   controller.sync(buildOptions());
+  const next = controller.getResolved();
+  untrack(() => {
+    syncVersion += 1;
+    if (
+      prev.rovingFocus !== next.rovingFocus ||
+      prev.orientation !== next.orientation ||
+      prev.dir !== next.dir ||
+      prev.wrap !== next.wrap
+    ) {
+      scheduleRefresh();
+    }
+  });
 });
 
 let containerEl = $state<HTMLDivElement | null>(null);
@@ -102,6 +116,7 @@ $effect(() => {
 
 const groupProps = $derived.by(() => {
   void groupState;
+  void syncVersion;
   return controller.getGroupProps();
 });
 
@@ -118,6 +133,7 @@ function scheduleRefresh() {
 setToggleGroupContext({
   getItemProps(item) {
     void groupState;
+    void syncVersion;
     return controller.getItemProps(item);
   },
   refresh: scheduleRefresh,

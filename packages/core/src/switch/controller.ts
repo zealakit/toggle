@@ -1,8 +1,4 @@
-import {
-  createControllable,
-  createStore,
-  type Store,
-} from "../store/index.js";
+import { createControllable, createStore, type Store } from "../store/index.js";
 import {
   resolveSwitchOptions,
   type ResolvedSwitchOptions,

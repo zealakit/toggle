@@ -87,7 +87,9 @@ export function toggleGroupReducer(
         event.itemValue,
         resolved.deselectable,
       );
-      return next === state.singleValue ? state : { ...state, singleValue: next };
+      return next === state.singleValue
+        ? state
+        : { ...state, singleValue: next };
     }
 
     case "SET_VALUE": {
@@ -101,7 +103,9 @@ export function toggleGroupReducer(
         typeof event.value === "string" || event.value === null
           ? event.value
           : null;
-      return next === state.singleValue ? state : { ...state, singleValue: next };
+      return next === state.singleValue
+        ? state
+        : { ...state, singleValue: next };
     }
 
     case "ITEM_POINTER_ENTER": {

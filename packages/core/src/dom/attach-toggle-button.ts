@@ -18,17 +18,37 @@ export function attachToggleButton(
 ): Cleanup {
   const { button, controller } = options;
 
-  const maybeAnnounce = (prevPressed: boolean): void => {
-    const resolved = controller.getResolved();
-    if (resolved.disabled) {
+  let lastCommittedPressed = controller.store.get().pressed;
+  let pendingAnnounceToken = 0;
+
+  const armAnnouncement = (action: () => void): void => {
+    const token = pendingAnnounceToken + 1;
+    pendingAnnounceToken = token;
+    action();
+    if (pendingAnnounceToken === token) {
+      queueMicrotask(() => {
+        if (pendingAnnounceToken === token) {
+          pendingAnnounceToken = 0;
+        }
+      });
+    }
+  };
+
+  const stopStoreSub = controller.store.subscribe((next) => {
+    if (next.pressed === lastCommittedPressed) {
       return;
     }
-    const nextPressed = !prevPressed;
-    const message = controller.resolveAnnouncement(nextPressed);
+    lastCommittedPressed = next.pressed;
+    if (pendingAnnounceToken === 0) {
+      return;
+    }
+    pendingAnnounceToken = 0;
+    const resolved = controller.getResolved();
+    const message = controller.resolveAnnouncement(next.pressed);
     if (message !== null && message.trim() !== "") {
       announce(message, { politeness: resolved.announcePoliteness });
     }
-  };
+  });
 
   const stopModality = subscribeModality((modality) => {
     controller.dispatch({ type: "MODALITY_CHANGE", modality });
@@ -55,6 +75,14 @@ export function attachToggleButton(
   const onPointerCancel = (): void => {
     controller.dispatch({ type: "POINTER_CANCEL" });
   };
+  const onWindowPointerEnd = (event: PointerEvent): void => {
+    if (!controller.store.get().activePress) {
+      return;
+    }
+    controller.dispatch({
+      type: event.type === "pointerup" ? "POINTER_UP" : "POINTER_CANCEL",
+    });
+  };
   const onFocus = (): void => {
     controller.dispatch({ type: "FOCUS", modality: getModality() });
   };
@@ -80,13 +108,13 @@ export function attachToggleButton(
       if (event.repeat) {
         return;
       }
-      const prev = controller.store.get().pressed;
-      controller.dispatch({
-        type: "KEY_ENTER_DOWN",
-        repeat: false,
-        composing: false,
+      armAnnouncement(() => {
+        controller.dispatch({
+          type: "KEY_ENTER_DOWN",
+          repeat: false,
+          composing: false,
+        });
       });
-      maybeAnnounce(prev);
     }
   };
 
@@ -96,12 +124,9 @@ export function attachToggleButton(
     }
     if (event.key === " ") {
       event.preventDefault();
-      const prev = controller.store.get().pressed;
-      const wasActivePress = controller.store.get().activePress;
-      controller.dispatch({ type: "KEY_SPACE_UP" });
-      if (wasActivePress) {
-        maybeAnnounce(prev);
-      }
+      armAnnouncement(() => {
+        controller.dispatch({ type: "KEY_SPACE_UP" });
+      });
     }
   };
 
@@ -109,11 +134,12 @@ export function attachToggleButton(
     if (event.defaultPrevented) {
       return;
     }
-    const prev = controller.store.get().pressed;
-    controller.dispatch({ type: "TOGGLE" });
-    maybeAnnounce(prev);
+    armAnnouncement(() => {
+      controller.dispatch({ type: "TOGGLE" });
+    });
   };
 
+  const win = button.ownerDocument?.defaultView ?? null;
   button.addEventListener("pointerenter", onPointerEnter);
   button.addEventListener("pointerleave", onPointerLeave);
   button.addEventListener("pointerdown", onPointerDown);
@@ -125,6 +151,8 @@ export function attachToggleButton(
   button.addEventListener("keydown", onKeyDown);
   button.addEventListener("keyup", onKeyUp);
   button.addEventListener("click", onClick);
+  win?.addEventListener("pointerup", onWindowPointerEnd);
+  win?.addEventListener("pointercancel", onWindowPointerEnd);
 
   let active = true;
   return () => {
@@ -132,6 +160,8 @@ export function attachToggleButton(
       return;
     }
     active = false;
+    pendingAnnounceToken = 0;
+    stopStoreSub();
     stopModality();
     button.removeEventListener("pointerenter", onPointerEnter);
     button.removeEventListener("pointerleave", onPointerLeave);
@@ -144,5 +174,7 @@ export function attachToggleButton(
     button.removeEventListener("keydown", onKeyDown);
     button.removeEventListener("keyup", onKeyUp);
     button.removeEventListener("click", onClick);
+    win?.removeEventListener("pointerup", onWindowPointerEnd);
+    win?.removeEventListener("pointercancel", onWindowPointerEnd);
   };
 }

@@ -1,8 +1,5 @@
 import type { InjectionKey, Ref } from "vue";
-import type {
-  ToggleGroupItemInput,
-  ToggleGroupState,
-} from "@zealakit/toggle";
+import type { ToggleGroupItemInput, ToggleGroupState } from "@zealakit/toggle";
 
 export type ToggleGroupContextValue = {
   readonly state: Ref<ToggleGroupState>;

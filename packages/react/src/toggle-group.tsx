@@ -86,15 +86,14 @@ const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupProps>(
 const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>(
   ({ value, disabled, children, ...props }, ref) => {
     const ctx = useToggleGroupContext();
-    const itemProps = ctx.getItemProps(
-      withoutUndefined({ value, disabled }),
-    );
+    const itemProps = ctx.getItemProps(withoutUndefined({ value, disabled }));
     const { type: _t, ...restItemProps } = itemProps;
 
+    const { refresh } = ctx;
     useEffect(() => {
-      ctx.refresh();
-      return () => ctx.refresh();
-    }, [ctx, value, disabled]);
+      refresh();
+      return () => refresh();
+    }, [refresh, value, disabled]);
 
     return (
       <button type="button" {...props} {...restItemProps} ref={ref}>

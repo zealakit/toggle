@@ -28,7 +28,10 @@ for (const name of packages) {
   const result = spawnSync(
     "pnpm",
     ["--filter", name, "pack", "--pack-destination", output],
-    { cwd: root, stdio: "inherit" },
+    {
+      cwd: root,
+      stdio: "inherit",
+    },
   );
   if (result.status !== 0) {
     process.exit(result.status ?? 1);

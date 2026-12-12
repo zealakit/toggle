@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, mock, test } from "node:test";
-import {
-  ToggleOptionsError,
-  createSwitchController,
-} from "../dist/index.js";
+import { ToggleOptionsError, createSwitchController } from "../dist/index.js";
 
 describe("@zealakit/toggle Switch (pure)", () => {
   test("uncontrolled toggle and reset", () => {

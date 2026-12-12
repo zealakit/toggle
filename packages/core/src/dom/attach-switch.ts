@@ -32,17 +32,37 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
     );
   }
 
-  const maybeAnnounce = (prevChecked: boolean): void => {
-    const resolved = controller.getResolved();
-    if (resolved.disabled || resolved.readOnly) {
+  let lastCommittedChecked = controller.store.get().checked;
+  let pendingAnnounceToken = 0;
+
+  const armAnnouncement = (action: () => void): void => {
+    const token = pendingAnnounceToken + 1;
+    pendingAnnounceToken = token;
+    action();
+    if (pendingAnnounceToken === token) {
+      queueMicrotask(() => {
+        if (pendingAnnounceToken === token) {
+          pendingAnnounceToken = 0;
+        }
+      });
+    }
+  };
+
+  const stopStoreSub = controller.store.subscribe((next) => {
+    if (next.checked === lastCommittedChecked) {
       return;
     }
-    const nextChecked = !prevChecked;
-    const message = controller.resolveAnnouncement(nextChecked);
+    lastCommittedChecked = next.checked;
+    if (pendingAnnounceToken === 0) {
+      return;
+    }
+    pendingAnnounceToken = 0;
+    const resolved = controller.getResolved();
+    const message = controller.resolveAnnouncement(next.checked);
     if (message !== null && message.trim() !== "") {
       announce(message, { politeness: resolved.announcePoliteness });
     }
-  };
+  });
 
   const stopModality = subscribeModality((modality) => {
     controller.dispatch({ type: "MODALITY_CHANGE", modality });
@@ -69,6 +89,14 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
   const onPointerCancel = (): void => {
     controller.dispatch({ type: "POINTER_CANCEL" });
   };
+  const onWindowPointerEnd = (event: PointerEvent): void => {
+    if (!controller.store.get().pressed) {
+      return;
+    }
+    controller.dispatch({
+      type: event.type === "pointerup" ? "POINTER_UP" : "POINTER_CANCEL",
+    });
+  };
   const onFocus = (): void => {
     controller.dispatch({ type: "FOCUS", modality: getModality() });
   };
@@ -94,13 +122,13 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
       if (event.repeat) {
         return;
       }
-      const prev = controller.store.get().checked;
-      controller.dispatch({
-        type: "KEY_ENTER_DOWN",
-        repeat: false,
-        composing: false,
+      armAnnouncement(() => {
+        controller.dispatch({
+          type: "KEY_ENTER_DOWN",
+          repeat: false,
+          composing: false,
+        });
       });
-      maybeAnnounce(prev);
     }
   };
 
@@ -110,12 +138,9 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
     }
     if (event.key === " ") {
       event.preventDefault();
-      const prev = controller.store.get().checked;
-      const wasPressed = controller.store.get().pressed;
-      controller.dispatch({ type: "KEY_SPACE_UP" });
-      if (wasPressed) {
-        maybeAnnounce(prev);
-      }
+      armAnnouncement(() => {
+        controller.dispatch({ type: "KEY_SPACE_UP" });
+      });
     }
   };
 
@@ -123,11 +148,12 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
     if (event.defaultPrevented) {
       return;
     }
-    const prev = controller.store.get().checked;
-    controller.dispatch({ type: "TOGGLE" });
-    maybeAnnounce(prev);
+    armAnnouncement(() => {
+      controller.dispatch({ type: "TOGGLE" });
+    });
   };
 
+  const win = button.ownerDocument?.defaultView ?? null;
   button.addEventListener("pointerenter", onPointerEnter);
   button.addEventListener("pointerleave", onPointerLeave);
   button.addEventListener("pointerdown", onPointerDown);
@@ -139,6 +165,8 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
   button.addEventListener("keydown", onKeyDown);
   button.addEventListener("keyup", onKeyUp);
   button.addEventListener("click", onClick);
+  win?.addEventListener("pointerup", onWindowPointerEnd);
+  win?.addEventListener("pointercancel", onWindowPointerEnd);
 
   const onInvalid = (): void => {
     controller.setInvalid(true);
@@ -158,6 +186,8 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
       return;
     }
     active = false;
+    pendingAnnounceToken = 0;
+    stopStoreSub();
     stopModality();
     stopReset();
     button.removeEventListener("pointerenter", onPointerEnter);
@@ -171,6 +201,8 @@ export function attachSwitch(options: AttachSwitchOptions): Cleanup {
     button.removeEventListener("keydown", onKeyDown);
     button.removeEventListener("keyup", onKeyUp);
     button.removeEventListener("click", onClick);
+    win?.removeEventListener("pointerup", onWindowPointerEnd);
+    win?.removeEventListener("pointercancel", onWindowPointerEnd);
     input?.removeEventListener("invalid", onInvalid);
   };
 }

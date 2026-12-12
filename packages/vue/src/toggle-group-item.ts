@@ -19,9 +19,7 @@ export const ToggleGroupItem = defineComponent({
   setup(props, { attrs, slots }) {
     const ctx = inject(ToggleGroupContextKey, null);
     if (ctx === null) {
-      throw new Error(
-        "ToggleGroupItem must be rendered inside <ToggleGroup>.",
-      );
+      throw new Error("ToggleGroupItem must be rendered inside <ToggleGroup>.");
     }
 
     onMounted(() => ctx.refresh());

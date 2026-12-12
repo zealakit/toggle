@@ -1,8 +1,5 @@
 export { attachFormReset } from "./form-reset.js";
-export {
-  attachSwitch,
-  type AttachSwitchOptions,
-} from "./attach-switch.js";
+export { attachSwitch, type AttachSwitchOptions } from "./attach-switch.js";
 export {
   attachToggleButton,
   type AttachToggleButtonOptions,

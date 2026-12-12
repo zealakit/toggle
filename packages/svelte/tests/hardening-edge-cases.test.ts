@@ -21,7 +21,9 @@ describe("@zealakit/toggle-svelte hardening edge cases", () => {
     flushSync();
 
     const items = Array.from(
-      target.querySelectorAll<HTMLButtonElement>('[data-slot="toggle-group-item"]'),
+      target.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="toggle-group-item"]',
+      ),
     );
     assert.equal(items.length, 3);
     for (const item of items) {

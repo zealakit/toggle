@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
 import { createElement as h } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { Switch, ToggleButton, ToggleGroup } from "../dist/index.js";
 
 afterEach(() => {
