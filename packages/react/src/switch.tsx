@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -75,6 +77,11 @@ const SwitchRoot = forwardRef<HTMLButtonElement, SwitchProps>(
       [sw.thumbProps],
     );
 
+    const setButtonRef = useMemo(
+      () => mergeRefs(sw.buttonRef, forwardedRef),
+      [sw.buttonRef, forwardedRef],
+    );
+
     const { type: _t, ...restSwitchProps } = sw.switchProps;
     const inputProps = sw.inputProps;
 
@@ -84,7 +91,7 @@ const SwitchRoot = forwardRef<HTMLButtonElement, SwitchProps>(
           type="button"
           {...buttonRest}
           {...restSwitchProps}
-          ref={mergeRefs(sw.buttonRef, forwardedRef)}
+          ref={setButtonRef}
         >
           {children ?? <SwitchThumb />}
         </button>

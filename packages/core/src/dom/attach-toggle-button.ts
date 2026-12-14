@@ -63,25 +63,42 @@ export function attachToggleButton(
   const onPointerLeave = (): void => {
     controller.dispatch({ type: "POINTER_LEAVE" });
   };
-  const onPointerDown = (event: PointerEvent): void => {
-    controller.dispatch({
-      type: "POINTER_DOWN",
-      primary: isPrimaryPointer(event),
-    });
-  };
-  const onPointerUp = (): void => {
-    controller.dispatch({ type: "POINTER_UP" });
-  };
-  const onPointerCancel = (): void => {
-    controller.dispatch({ type: "POINTER_CANCEL" });
-  };
+  const win = button.ownerDocument?.defaultView ?? null;
+  let detachWindowPointerEnd = (): void => {};
   const onWindowPointerEnd = (event: PointerEvent): void => {
+    detachWindowPointerEnd();
     if (!controller.store.get().activePress) {
       return;
     }
     controller.dispatch({
       type: event.type === "pointerup" ? "POINTER_UP" : "POINTER_CANCEL",
     });
+  };
+  detachWindowPointerEnd = (): void => {
+    win?.removeEventListener("pointerup", onWindowPointerEnd);
+    win?.removeEventListener("pointercancel", onWindowPointerEnd);
+  };
+  const attachWindowPointerEnd = (): void => {
+    win?.addEventListener("pointerup", onWindowPointerEnd);
+    win?.addEventListener("pointercancel", onWindowPointerEnd);
+  };
+  const onPointerDown = (event: PointerEvent): void => {
+    const primary = isPrimaryPointer(event);
+    if (primary) {
+      attachWindowPointerEnd();
+    }
+    controller.dispatch({
+      type: "POINTER_DOWN",
+      primary,
+    });
+  };
+  const onPointerUp = (): void => {
+    detachWindowPointerEnd();
+    controller.dispatch({ type: "POINTER_UP" });
+  };
+  const onPointerCancel = (): void => {
+    detachWindowPointerEnd();
+    controller.dispatch({ type: "POINTER_CANCEL" });
   };
   const onFocus = (): void => {
     controller.dispatch({ type: "FOCUS", modality: getModality() });
@@ -139,7 +156,6 @@ export function attachToggleButton(
     });
   };
 
-  const win = button.ownerDocument?.defaultView ?? null;
   button.addEventListener("pointerenter", onPointerEnter);
   button.addEventListener("pointerleave", onPointerLeave);
   button.addEventListener("pointerdown", onPointerDown);
@@ -151,8 +167,6 @@ export function attachToggleButton(
   button.addEventListener("keydown", onKeyDown);
   button.addEventListener("keyup", onKeyUp);
   button.addEventListener("click", onClick);
-  win?.addEventListener("pointerup", onWindowPointerEnd);
-  win?.addEventListener("pointercancel", onWindowPointerEnd);
 
   let active = true;
   return () => {
@@ -160,6 +174,7 @@ export function attachToggleButton(
       return;
     }
     active = false;
+    detachWindowPointerEnd();
     pendingAnnounceToken = 0;
     stopStoreSub();
     stopModality();

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -81,6 +82,11 @@ export function useSwitch(options: SwitchOptions = {}): UseSwitchReturn {
   }, [controller, hasFormControl]);
 
   const rawInputProps = controller.getSwitchInputProps();
+  const thumbKey = JSON.stringify(controller.getSwitchThumbProps());
+  const thumbProps = useMemo(
+    () => JSON.parse(thumbKey) as Record<string, unknown>,
+    [thumbKey],
+  );
 
   return {
     state,
@@ -88,7 +94,7 @@ export function useSwitch(options: SwitchOptions = {}): UseSwitchReturn {
     buttonRef,
     inputRef,
     switchProps: toReactProps(controller.getSwitchProps()),
-    thumbProps: toReactProps(controller.getSwitchThumbProps()),
+    thumbProps,
     inputProps: rawInputProps ? toReactProps(rawInputProps) : null,
   };
 }

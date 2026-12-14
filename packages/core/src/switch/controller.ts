@@ -56,7 +56,7 @@ export function createSwitchController(
   });
 
   const applyValueProposal = (nextChecked: boolean, clearInvalid: boolean) => {
-    if (clearInvalid) {
+    if (clearInvalid && !controllable.isControlled()) {
       store.set({ invalid: false });
     }
     controllable.set(nextChecked);
@@ -86,6 +86,9 @@ export function createSwitchController(
     }
 
     if (event.type === "RESET") {
+      if (controllable.isControlled()) {
+        store.set({ invalid: false });
+      }
       applyValueProposal(event.defaultChecked, true);
       return;
     }
@@ -105,6 +108,7 @@ export function createSwitchController(
       dispatch({ type: "RESET", defaultChecked: resolved.defaultChecked }),
     setInvalid: (invalid) => dispatch({ type: "SET_INVALID", invalid }),
     sync(nextOptions) {
+      const prevChecked = store.get().checked;
       resolved = resolveSwitchOptions(nextOptions);
       store.batch(() => {
         controllable.sync(resolved.checked);
@@ -121,7 +125,15 @@ export function createSwitchController(
           },
           resolved,
         );
-        store.set(synced);
+        if (
+          resolved.checked !== undefined &&
+          resolved.checked !== prevChecked &&
+          nextOptions.invalid === undefined
+        ) {
+          store.set({ ...synced, invalid: false });
+        } else {
+          store.set(synced);
+        }
       });
     },
     getSwitchProps: () => getSwitchProps(store.get(), resolved),

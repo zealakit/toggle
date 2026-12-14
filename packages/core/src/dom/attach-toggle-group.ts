@@ -227,20 +227,52 @@ export function attachToggleGroup(
     controller.dispatch({ type: "ITEM_POINTER_LEAVE", itemValue });
   };
 
+  const win = container.ownerDocument?.defaultView ?? null;
+  let mutationObserver: MutationObserver | null = null;
+  if (typeof MutationObserver === "function") {
+    mutationObserver = new MutationObserver(() => {
+      cachedItems = null;
+    });
+    mutationObserver.observe(container, { childList: true, subtree: true });
+  }
+  let detachWindowPointerEnd = (): void => {};
+  const onWindowPointerEnd = (event: PointerEvent): void => {
+    detachWindowPointerEnd();
+    const activePress = controller.store.get().activePressValue;
+    if (activePress === null) return;
+    controller.dispatch({
+      type:
+        event.type === "pointerup" ? "ITEM_POINTER_UP" : "ITEM_POINTER_CANCEL",
+      itemValue: activePress,
+    });
+  };
+  detachWindowPointerEnd = (): void => {
+    win?.removeEventListener("pointerup", onWindowPointerEnd);
+    win?.removeEventListener("pointercancel", onWindowPointerEnd);
+  };
+  const attachWindowPointerEnd = (): void => {
+    win?.addEventListener("pointerup", onWindowPointerEnd);
+    win?.addEventListener("pointercancel", onWindowPointerEnd);
+  };
   const onPointerDown = (event: PointerEvent): void => {
     const item = findOwnedItem(event.target);
     if (item === null) return;
     const itemValue = item.getAttribute("data-value");
     if (itemValue === null) return;
+    const primary = isPrimaryPointer(event);
+    if (primary) {
+      attachWindowPointerEnd();
+    }
     controller.dispatch({
       type: "ITEM_POINTER_DOWN",
       itemValue,
-      primary: isPrimaryPointer(event),
+      primary,
       itemDisabled: isItemDisabled(item),
     });
   };
 
   const onPointerUpOrCancel = (event: Event): void => {
+    detachWindowPointerEnd();
     const item = findOwnedItem(event.target);
     const itemValue =
       item?.getAttribute("data-value") ??
@@ -250,16 +282,6 @@ export function attachToggleGroup(
       type:
         event.type === "pointerup" ? "ITEM_POINTER_UP" : "ITEM_POINTER_CANCEL",
       itemValue,
-    });
-  };
-
-  const onWindowPointerEnd = (event: PointerEvent): void => {
-    const activePress = controller.store.get().activePressValue;
-    if (activePress === null) return;
-    controller.dispatch({
-      type:
-        event.type === "pointerup" ? "ITEM_POINTER_UP" : "ITEM_POINTER_CANCEL",
-      itemValue: activePress,
     });
   };
 
@@ -381,7 +403,6 @@ export function attachToggleGroup(
     });
   };
 
-  const win = container.ownerDocument?.defaultView ?? null;
   container.addEventListener("pointerover", onPointerOver);
   container.addEventListener("pointerout", onPointerOut);
   container.addEventListener("pointerdown", onPointerDown);
@@ -393,8 +414,6 @@ export function attachToggleGroup(
   container.addEventListener("keydown", onKeyDown);
   container.addEventListener("keyup", onKeyUp);
   container.addEventListener("click", onClick);
-  win?.addEventListener("pointerup", onWindowPointerEnd);
-  win?.addEventListener("pointercancel", onWindowPointerEnd);
 
   let active = true;
   return {
@@ -427,6 +446,9 @@ export function attachToggleGroup(
         return;
       }
       active = false;
+      detachWindowPointerEnd();
+      mutationObserver?.disconnect();
+      mutationObserver = null;
       cachedItems = null;
       pendingAnnounceToken = 0;
       stopStoreSub();
