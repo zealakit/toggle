@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/toggle-vue",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for Vue.",
   "keywords": [
     "a11y",

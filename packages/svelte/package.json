@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/toggle-svelte",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for Svelte.",
   "keywords": [
     "a11y",

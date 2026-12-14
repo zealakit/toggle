@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/toggle",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "private": false,
   "description": "Framework-free kernel for Zealakit Toggle: Switch, ToggleButton, and ToggleGroup state machines, value reducers, and prop getters.",
   "keywords": [

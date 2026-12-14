@@ -1,6 +1,6 @@
 {
   "name": "toggle",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "private": true,
   "description": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for modern UIs.",
   "keywords": [
