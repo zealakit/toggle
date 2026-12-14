@@ -60,14 +60,14 @@
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",
     "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "@zealakit/ui-engine": "^1.0.0-beta.4",
     "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
     "vue": "^3.5.47"
   },
   "peerDependencies": {
     "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "@zealakit/ui-engine": "^1.0.0-beta.4",
     "vue": "^3.5.0"
   },
   "engines": {
