@@ -1,3 +1,5 @@
+"use client";
+
 export { Switch, SwitchThumb } from "./switch.js";
 export type { SwitchProps, SwitchThumbProps } from "./switch-types.js";
 export { ToggleButton } from "./toggle-button.js";

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const SELF = "toggle";
 const COMPONENTS = [
+  "toggle",
   "overlay",
   "disclosure",
   "omniselect",
@@ -20,6 +21,9 @@ const COMPONENTS = [
   "datagrid",
   "treeview",
   "quill",
+  "progress",
+  "media",
+  "pdf",
 ].filter((name) => name !== SELF);
 const NAMES = COMPONENTS.join("|");
 const PATTERN = new RegExp(`@zealakit/(?:${NAMES})(?![a-zA-Z0-9])`, "g");

@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/toggle-vanilla",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Headless Switch, ToggleButton, and ToggleGroup primitives for vanilla JavaScript and static HTML.",
   "keywords": [
     "a11y",
@@ -59,12 +59,12 @@
   "dependencies": {},
   "devDependencies": {
     "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3",
+    "@zealakit/ui-engine": "^1.0.0-beta.4",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
     "@zealakit/toggle": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.3"
+    "@zealakit/ui-engine": "^1.0.0-beta.4"
   },
   "engines": {
     "node": ">=20"

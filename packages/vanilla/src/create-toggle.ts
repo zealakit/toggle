@@ -101,7 +101,30 @@ export function createToggle(
   return {
     refresh() {
       if (destroyed) return;
-      teardown();
+      switches = switches.filter((inst) => {
+        if (!inst.root.isConnected) {
+          initializedRoots.delete(inst.root);
+          inst.destroy();
+          return false;
+        }
+        return true;
+      });
+      buttons = buttons.filter((inst) => {
+        if (!inst.root.isConnected) {
+          initializedRoots.delete(inst.root);
+          inst.destroy();
+          return false;
+        }
+        return true;
+      });
+      groups = groups.filter((inst) => {
+        if (!inst.root.isConnected) {
+          initializedRoots.delete(inst.root);
+          inst.destroy();
+          return false;
+        }
+        return true;
+      });
       mount();
     },
     destroy() {

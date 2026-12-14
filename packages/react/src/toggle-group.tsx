@@ -1,4 +1,6 @@
-import { forwardRef, useEffect, useMemo } from "react";
+"use client";
+
+import { forwardRef, useCallback, useEffect, useMemo } from "react";
 import type { ToggleGroupOptions } from "@zealakit/toggle";
 import { useToggleGroup } from "./hooks/use-toggle-group.js";
 import {
@@ -64,14 +66,18 @@ const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupProps>(
       [tg.state, tg.getItemProps, tg.refresh],
     );
 
-    const setRef = (node: HTMLDivElement | null) => {
-      tg.containerRef.current = node;
-      if (typeof forwardedRef === "function") {
-        forwardedRef(node);
-      } else if (forwardedRef != null) {
-        forwardedRef.current = node;
-      }
-    };
+    const { containerRef } = tg;
+    const setRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        containerRef.current = node;
+        if (typeof forwardedRef === "function") {
+          forwardedRef(node);
+        } else if (forwardedRef != null) {
+          forwardedRef.current = node;
+        }
+      },
+      [containerRef, forwardedRef],
+    );
 
     return (
       <ToggleGroupContext.Provider value={ctxValue}>
