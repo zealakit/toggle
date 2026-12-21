@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/toggle",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0",
   "private": false,
   "description": "Framework-free kernel for Zealakit Toggle: Switch, ToggleButton, and ToggleGroup state machines, value reducers, and prop getters.",
   "keywords": [
@@ -62,11 +62,11 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.4",
+    "@zealakit/ui-engine": "^1.0.0",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
-    "@zealakit/ui-engine": "^1.0.0-beta.4"
+    "@zealakit/ui-engine": "^1.0.0"
   },
   "engines": {
     "node": ">=20"

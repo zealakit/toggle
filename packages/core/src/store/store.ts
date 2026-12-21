@@ -1,3 +1,5 @@
+import { devWarn } from "../shared/dev-warn.js";
+
 export type Listener<S> = (state: S) => void;
 
 export type Store<S> = {
@@ -37,6 +39,12 @@ export function createStore<S extends object>(initial: S): Store<S> {
             listener(state);
           }
         }
+      }
+      if (dirty && passes >= MAX_FLUSH_PASSES) {
+        devWarn(
+          "store-max-flush-passes",
+          `Store flush exceeded ${MAX_FLUSH_PASSES} passes; dropping remaining notifications.`,
+        );
       }
     } finally {
       flushing = false;

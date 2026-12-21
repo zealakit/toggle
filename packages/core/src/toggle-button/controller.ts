@@ -57,15 +57,17 @@ export function createToggleButtonController(
       event.type === "KEY_SPACE_UP" ||
       event.type === "KEY_ENTER_DOWN"
     ) {
-      if (
-        event.type === "KEY_SPACE_UP" &&
-        prev.activePress !== next.activePress
-      ) {
-        store.set({ activePress: next.activePress });
-      }
-      if (next.pressed !== prev.pressed) {
-        controllable.set(next.pressed);
-      }
+      store.batch(() => {
+        if (
+          event.type === "KEY_SPACE_UP" &&
+          prev.activePress !== next.activePress
+        ) {
+          store.set({ activePress: next.activePress });
+        }
+        if (next.pressed !== prev.pressed) {
+          controllable.set(next.pressed);
+        }
+      });
       return;
     }
 

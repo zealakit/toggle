@@ -46,9 +46,9 @@ export function createControllable<T>(
         internal = next;
       }
     },
-    sync(value, nextOnChange) {
-      if (nextOnChange !== undefined) {
-        onChange = nextOnChange;
+    sync(value, ...nextOnChangeArg) {
+      if (nextOnChangeArg.length > 0) {
+        onChange = nextOnChangeArg[0];
       }
       if (controlled && value === undefined) {
         devWarn(

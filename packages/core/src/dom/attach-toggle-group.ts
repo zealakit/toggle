@@ -275,8 +275,9 @@ export function attachToggleGroup(
     detachWindowPointerEnd();
     const item = findOwnedItem(event.target);
     const itemValue =
+      controller.store.get().activePressValue ??
       item?.getAttribute("data-value") ??
-      controller.store.get().activePressValue;
+      null;
     if (itemValue === null) return;
     controller.dispatch({
       type:
@@ -306,10 +307,24 @@ export function attachToggleGroup(
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
+    const currentResolved = controller.getResolved();
+    const isNavKey =
+      currentResolved.rovingFocus &&
+      (event.key === "Home" ||
+        event.key === "End" ||
+        (currentResolved.orientation === "horizontal" &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight")) ||
+        (currentResolved.orientation === "vertical" &&
+          (event.key === "ArrowUp" || event.key === "ArrowDown")));
+    const item = findOwnedItem(event.target);
+    if (item !== null && isNavKey) {
+      // Prevent ancestor ToggleGroup from handling keys from a nested ToggleGroup
+      // even when rovingFocus already called event.preventDefault().
+      event.stopPropagation();
+    }
     if (event.defaultPrevented || isImeComposing(event)) {
       return;
     }
-    const item = findOwnedItem(event.target);
     if (item === null) {
       return;
     }
@@ -344,20 +359,6 @@ export function attachToggleGroup(
         });
       });
       return;
-    }
-
-    const currentResolved = controller.getResolved();
-    if (
-      currentResolved.rovingFocus &&
-      (event.key === "Home" ||
-        event.key === "End" ||
-        (currentResolved.orientation === "horizontal" &&
-          (event.key === "ArrowLeft" || event.key === "ArrowRight")) ||
-        (currentResolved.orientation === "vertical" &&
-          (event.key === "ArrowUp" || event.key === "ArrowDown")))
-    ) {
-      // Prevent ancestor ToggleGroup from handling keys from a nested ToggleGroup.
-      event.stopPropagation();
     }
   };
 

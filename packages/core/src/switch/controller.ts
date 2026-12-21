@@ -71,25 +71,31 @@ export function createSwitchController(
       event.type === "KEY_SPACE_UP" ||
       event.type === "KEY_ENTER_DOWN"
     ) {
-      if (event.type === "KEY_SPACE_UP" && prev.pressed !== next.pressed) {
-        store.set({ pressed: next.pressed });
-      }
-      if (next.checked !== prev.checked) {
-        applyValueProposal(next.checked, next.checked);
-      }
+      store.batch(() => {
+        if (event.type === "KEY_SPACE_UP" && prev.pressed !== next.pressed) {
+          store.set({ pressed: next.pressed });
+        }
+        if (next.checked !== prev.checked) {
+          applyValueProposal(next.checked, next.checked);
+        }
+      });
       return;
     }
 
     if (event.type === "SET_CHECKED") {
-      applyValueProposal(event.checked, event.checked);
+      store.batch(() => {
+        applyValueProposal(event.checked, event.checked);
+      });
       return;
     }
 
     if (event.type === "RESET") {
-      if (controllable.isControlled()) {
-        store.set({ invalid: false });
-      }
-      applyValueProposal(event.defaultChecked, true);
+      store.batch(() => {
+        if (controllable.isControlled()) {
+          store.set({ invalid: false });
+        }
+        applyValueProposal(event.defaultChecked, true);
+      });
       return;
     }
 

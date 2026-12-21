@@ -57,14 +57,13 @@ const ToggleGroupRoot = forwardRef<HTMLDivElement, ToggleGroupProps>(
 
     const tg = useToggleGroup(options);
 
-    const ctxValue = useMemo(
-      () => ({
-        state: tg.state,
+    const ctxValue = useMemo(() => {
+      void tg.state;
+      return {
         getItemProps: tg.getItemProps,
         refresh: tg.refresh,
-      }),
-      [tg.state, tg.getItemProps, tg.refresh],
-    );
+      };
+    }, [tg.state, tg.getItemProps, tg.refresh]);
 
     const { containerRef } = tg;
     const setRef = useCallback(

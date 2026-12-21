@@ -14,7 +14,11 @@ import {
 } from "./prop-getters.js";
 import { toggleGroupReducer, type ToggleGroupEvent } from "./reducer.js";
 import { createToggleGroupState, type ToggleGroupState } from "./state.js";
-import { isToggleSelected, multipleValuesEqual } from "./value.js";
+import {
+  isToggleSelected,
+  multipleValuesEqual,
+  normalizeMultipleValues,
+} from "./value.js";
 
 export type ToggleGroupController = {
   readonly store: Store<ToggleGroupState>;
@@ -90,24 +94,38 @@ export function createToggleGroupController(
       event.type === "ITEM_KEY_SPACE_UP" ||
       event.type === "ITEM_KEY_ENTER_DOWN"
     ) {
-      if (
-        event.type === "ITEM_KEY_SPACE_UP" &&
-        prev.activePressValue !== next.activePressValue
-      ) {
-        store.set({ activePressValue: next.activePressValue });
-      }
-      if (resolved.type === "multiple") {
-        if (!valuesEqual(prev.multipleValue, next.multipleValue)) {
-          controllable.set(next.multipleValue);
+      store.batch(() => {
+        if (
+          event.type === "ITEM_KEY_SPACE_UP" &&
+          prev.activePressValue !== next.activePressValue
+        ) {
+          store.set({ activePressValue: next.activePressValue });
         }
-      } else if (prev.singleValue !== next.singleValue) {
-        controllable.set(next.singleValue);
-      }
+        if (resolved.type === "multiple") {
+          if (!valuesEqual(prev.multipleValue, next.multipleValue)) {
+            controllable.set(next.multipleValue);
+          }
+        } else if (prev.singleValue !== next.singleValue) {
+          controllable.set(next.singleValue);
+        }
+      });
       return;
     }
 
     if (event.type === "SET_VALUE") {
-      controllable.set(event.value);
+      if (resolved.type === "multiple") {
+        controllable.set(
+          Array.isArray(event.value)
+            ? normalizeMultipleValues(event.value)
+            : [],
+        );
+      } else {
+        controllable.set(
+          typeof event.value === "string" || event.value === null
+            ? event.value
+            : null,
+        );
+      }
       return;
     }
 
@@ -143,8 +161,18 @@ export function createToggleGroupController(
           "toggle-group-type-change",
           `ToggleGroup \`type\` changed from "${initialType}" to "${nextResolved.type}" after mount; keep \`type\` constant for its lifetime.`,
         );
+        resolved = {
+          ...nextResolved,
+          type: initialType,
+          singleValue: resolved.singleValue,
+          multipleValue: resolved.multipleValue,
+          defaultSingleValue: resolved.defaultSingleValue,
+          defaultMultipleValue: resolved.defaultMultipleValue,
+          deselectable: resolved.deselectable,
+        };
+      } else {
+        resolved = nextResolved;
       }
-      resolved = nextResolved;
       store.batch(() => {
         controllable.sync(
           resolved.type === "multiple"

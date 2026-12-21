@@ -1,47 +1,47 @@
-import { createId } from "@zealakit/ui-engine";
+export function readAriaAttrs(el: Element): {
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
+} {
+  const out: Record<string, string> = {};
+  for (const [attr, prop] of [
+    ["aria-label", "ariaLabel"],
+    ["aria-labelledby", "ariaLabelledBy"],
+    ["aria-describedby", "ariaDescribedBy"],
+  ] as const) {
+    const val = el.getAttribute(attr);
+    if (val !== null) out[prop] = val;
+  }
+  return out;
+}
 
 export function syncElementProps(
   el: Element,
   props: Readonly<Record<string, unknown>>,
   managedKeys: readonly string[],
 ): void {
+  const isInp = el instanceof HTMLInputElement;
   for (const key of managedKeys) {
-    if (key === "style") {
-      continue;
-    }
+    if (key === "style") continue;
     const val = props[key];
-    if (key === "disabled" && el instanceof HTMLButtonElement) {
-      el.disabled = Boolean(val);
-      if (val) el.setAttribute("disabled", "");
-      else el.removeAttribute("disabled");
-      continue;
-    }
-    if (key === "disabled" && el instanceof HTMLInputElement) {
-      el.disabled = Boolean(val);
-      if (val) el.setAttribute("disabled", "");
-      else el.removeAttribute("disabled");
-      continue;
-    }
-    if (key === "checked" && el instanceof HTMLInputElement) {
-      el.checked = Boolean(val);
-      continue;
-    }
-    if (key === "required" && el instanceof HTMLInputElement) {
-      el.required = Boolean(val);
-      if (val) el.setAttribute("required", "");
-      else el.removeAttribute("required");
-      continue;
-    }
-    if (key === "value" && el instanceof HTMLInputElement) {
-      el.value = String(val ?? "");
-      continue;
-    }
-    if (val === undefined || val === false) {
-      el.removeAttribute(key);
-    } else if (val === true) {
-      el.setAttribute(key, "");
+    if (key === "disabled" && (isInp || el instanceof HTMLButtonElement)) {
+      const b = Boolean(val);
+      if (el.disabled !== b) el.disabled = b;
+      if (el.hasAttribute(key) !== b) el.toggleAttribute(key, b);
+    } else if (isInp && key === "checked") {
+      if (el.checked !== Boolean(val)) el.checked = Boolean(val);
+    } else if (isInp && key === "required") {
+      const b = Boolean(val);
+      if (el.required !== b) el.required = b;
+      if (el.hasAttribute(key) !== b) el.toggleAttribute(key, b);
+    } else if (isInp && key === "value") {
+      const s = String(val ?? "");
+      if (el.value !== s) el.value = s;
+    } else if (val === undefined || val === false) {
+      if (el.hasAttribute(key)) el.removeAttribute(key);
     } else {
-      el.setAttribute(key, String(val));
+      const s = val === true ? "" : String(val);
+      if (el.getAttribute(key) !== s) el.setAttribute(key, s);
     }
   }
 }
@@ -80,13 +80,4 @@ export function parseListAttr(el: Element, name: string): string[] | undefined {
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-}
-
-export function ensureElementId(el: Element, prefix = "toggle"): string {
-  if (el.id) {
-    return el.id;
-  }
-  const id = createId(prefix);
-  el.id = id;
-  return id;
 }

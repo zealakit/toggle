@@ -6,7 +6,7 @@ import {
   type SwitchOptions,
 } from "@zealakit/toggle";
 import { attachSwitch } from "@zealakit/toggle/attach";
-import { parseBoolAttr, syncElementProps } from "./dom.js";
+import { parseBoolAttr, readAriaAttrs, syncElementProps } from "./dom.js";
 
 export type SwitchInstance = {
   readonly root: HTMLElement;
@@ -66,7 +66,10 @@ const INPUT_KEYS = [
   "disabled",
 ] as const;
 
-function readDeclarativeOptions(root: HTMLElement): SwitchOptions {
+function readDeclarativeOptions(
+  root: HTMLElement,
+  button: HTMLElement,
+): SwitchOptions {
   const defaultChecked = parseBoolAttr(root, "data-default-checked");
   const disabled = parseBoolAttr(root, "data-disabled");
   const readOnly = parseBoolAttr(root, "data-readonly");
@@ -85,6 +88,7 @@ function readDeclarativeOptions(root: HTMLElement): SwitchOptions {
     ...(name !== undefined ? { name } : {}),
     ...(value !== undefined ? { value } : {}),
     ...(form !== undefined ? { form } : {}),
+    ...readAriaAttrs(button),
   };
 }
 
@@ -92,21 +96,21 @@ export function initSwitch(
   root: HTMLElement,
   options: SwitchOptions = {},
 ): SwitchInstance {
-  const mergedOptions: SwitchOptions = {
-    ...readDeclarativeOptions(root),
-    ...options,
-  };
   const button =
     root instanceof HTMLButtonElement
       ? root
       : (root.querySelector<HTMLButtonElement>(
           `[data-slot="${TOGGLE_SLOTS.switch}"]`,
         ) ?? (root as HTMLButtonElement));
+  let currentOptions: SwitchOptions = {
+    ...readDeclarativeOptions(root, button),
+    ...options,
+  };
   const thumb = root.querySelector<HTMLElement>(
     `[data-slot="${TOGGLE_SLOTS.switchThumb}"]`,
   );
 
-  const controller = createSwitchController(mergedOptions);
+  const controller = createSwitchController(currentOptions);
   let input: HTMLInputElement | null = null;
   let createdInput = false;
   let detach: (() => void) | null = null;
@@ -141,7 +145,7 @@ export function initSwitch(
     return input;
   };
 
-  const syncDom = (): void => {
+  const syncDom = (): HTMLInputElement | null => {
     syncElementProps(button, controller.getSwitchProps(), SWITCH_KEYS);
     if (thumb !== null) {
       syncElementProps(thumb, controller.getSwitchThumbProps(), THUMB_KEYS);
@@ -151,12 +155,13 @@ export function initSwitch(
     if (currentInput !== null && inputProps !== null) {
       syncElementProps(currentInput, inputProps, INPUT_KEYS);
     }
+    return currentInput;
   };
 
   const reattach = (): void => {
     detach?.();
-    syncDom();
-    detach = attachSwitch({ button, input, controller });
+    const currentInput = syncDom();
+    detach = attachSwitch({ button, input: currentInput, controller });
   };
 
   const unsub = controller.store.subscribe(syncDom);
@@ -170,8 +175,9 @@ export function initSwitch(
     setChecked: (checked) => controller.setChecked(checked),
     update(nextOptions) {
       if (destroyed) return;
-      const hadInput = input !== null;
-      controller.sync(nextOptions);
+      const hadInput = controller.shouldRenderInput();
+      currentOptions = { ...currentOptions, ...nextOptions };
+      controller.sync(currentOptions);
       const needsInput = controller.shouldRenderInput();
       if (hadInput !== needsInput) {
         reattach();

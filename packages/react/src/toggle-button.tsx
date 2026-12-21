@@ -1,4 +1,6 @@
-import { forwardRef } from "react";
+"use client";
+
+import { forwardRef, useMemo } from "react";
 import { useToggleButton } from "./hooks/use-toggle-button.js";
 import type { ToggleButtonProps } from "./toggle-button-types.js";
 import { mergeRefs } from "./utils/merge-props.js";
@@ -33,13 +35,17 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
     );
 
     const { type: _t, ...restButtonProps } = tb.buttonProps;
+    const mergedRef = useMemo(
+      () => mergeRefs(tb.buttonRef, forwardedRef),
+      [tb.buttonRef, forwardedRef],
+    );
 
     return (
       <button
         type="button"
         {...buttonRest}
         {...restButtonProps}
-        ref={mergeRefs(tb.buttonRef, forwardedRef)}
+        ref={mergedRef}
       >
         {children}
       </button>

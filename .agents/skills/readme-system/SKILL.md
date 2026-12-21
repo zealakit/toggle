@@ -2,13 +2,13 @@
 name: readme-system
 description: >-
   Use when creating, editing, translating, or reviewing READMEs and docs for the
-  Zealakit Toggle monorepo. Enforces the 9-locale docs/ layout, root symlink,
+  Zealakit Toggle monorepo. Enforces the 9-locale docs/ layout, regular root README.md,
   npm-safe subpackage cards, paragraph-unwrapping rules, and pnpm readme:check parity.
 ---
 
 # README system (hub + spoke)
 
-One root `README.md` (symlinked at `README.md`) for navigation; 9-locale overviews in `docs/overview/` and `docs/packages/<pkg>/`; concise real npm cards in `packages/<pkg>/README.md`; 9-locale specs in `docs/specs/`.
+One regular root `README.md` (not a symlink) for navigation; 9-locale overviews in `docs/overview/` and `docs/packages/<pkg>/`; concise real npm cards in `packages/<pkg>/README.md`; 9-locale specs in `docs/specs/`.
 
 ## 0. Profile
 

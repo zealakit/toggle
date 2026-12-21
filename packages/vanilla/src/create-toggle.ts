@@ -45,7 +45,11 @@ function collectRoots(scope: ParentNode, selector: string): HTMLElement[] {
     scope instanceof Element && scope.matches(selector)
       ? [scope as HTMLElement, ...descendants]
       : descendants;
-  return roots.sort((a, b) => depthOf(b) - depthOf(a));
+  const depths = new Map<HTMLElement, number>();
+  for (const el of roots) {
+    depths.set(el, depthOf(el));
+  }
+  return roots.sort((a, b) => (depths.get(b) ?? 0) - (depths.get(a) ?? 0));
 }
 
 export function createToggle(
@@ -123,6 +127,7 @@ export function createToggle(
           inst.destroy();
           return false;
         }
+        inst.refresh();
         return true;
       });
       mount();

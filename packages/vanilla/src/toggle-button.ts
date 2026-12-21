@@ -4,7 +4,7 @@ import {
   type ToggleButtonOptions,
 } from "@zealakit/toggle";
 import { attachToggleButton } from "@zealakit/toggle/attach";
-import { parseBoolAttr, syncElementProps } from "./dom.js";
+import { parseBoolAttr, readAriaAttrs, syncElementProps } from "./dom.js";
 
 export type ToggleButtonInstance = {
   readonly root: HTMLButtonElement;
@@ -35,6 +35,7 @@ function readDeclarativeOptions(root: HTMLElement): ToggleButtonOptions {
   return {
     ...(defaultPressed !== undefined ? { defaultPressed } : {}),
     ...(disabled !== undefined ? { disabled } : {}),
+    ...readAriaAttrs(root),
   };
 }
 
@@ -42,10 +43,11 @@ export function initToggleButton(
   root: HTMLButtonElement,
   options: ToggleButtonOptions = {},
 ): ToggleButtonInstance {
-  const controller = createToggleButtonController({
+  let currentOptions: ToggleButtonOptions = {
     ...readDeclarativeOptions(root),
     ...options,
-  });
+  };
+  const controller = createToggleButtonController(currentOptions);
 
   const syncDom = (): void => {
     syncElementProps(root, controller.getProps(), BUTTON_KEYS);
@@ -62,7 +64,8 @@ export function initToggleButton(
     setPressed: (pressed) => controller.setPressed(pressed),
     update(nextOptions) {
       if (destroyed) return;
-      controller.sync(nextOptions);
+      currentOptions = { ...currentOptions, ...nextOptions };
+      controller.sync(currentOptions);
       syncDom();
     },
     destroy() {

@@ -7,7 +7,12 @@ import {
   type ToggleGroupType,
 } from "@zealakit/toggle";
 import { attachToggleGroup } from "@zealakit/toggle/attach";
-import { parseBoolAttr, parseListAttr, syncElementProps } from "./dom.js";
+import {
+  parseBoolAttr,
+  parseListAttr,
+  readAriaAttrs,
+  syncElementProps,
+} from "./dom.js";
 
 export type ToggleGroupInstance = {
   readonly root: HTMLElement;
@@ -44,10 +49,15 @@ const ITEM_KEYS = [
 const ITEM_SELECTOR = `[data-slot="${TOGGLE_SLOTS.toggleGroupItem}"], [data-toggle-group-item]`;
 const GROUP_SELECTOR = `[data-slot="${TOGGLE_SLOTS.toggleGroup}"]`;
 
-function readDeclarativeOptions(root: HTMLElement): ToggleGroupOptions {
-  const type = (root.getAttribute("data-type") ?? undefined) as
+function readDeclarativeOptions(
+  root: HTMLElement,
+  overrideType?: ToggleGroupType,
+): ToggleGroupOptions {
+  const attrType = (root.getAttribute("data-type") ?? undefined) as
     | ToggleGroupType
     | undefined;
+  const type = overrideType ?? attrType;
+  const sameType = overrideType === undefined || attrType === overrideType;
   const orientation = (root.getAttribute("data-orientation") ?? undefined) as
     | ToggleGroupOrientation
     | undefined;
@@ -60,30 +70,34 @@ function readDeclarativeOptions(root: HTMLElement): ToggleGroupOptions {
     | "rtl"
     | "auto"
     | undefined;
-
-  if (type === "multiple") {
-    const defaultValue = parseListAttr(root, "data-default-value");
-    return {
-      type: "multiple",
-      ...(defaultValue !== undefined ? { defaultValue } : {}),
-      ...(disabled !== undefined ? { disabled } : {}),
-      ...(orientation !== undefined ? { orientation } : {}),
-      ...(wrap !== undefined ? { wrap } : {}),
-      ...(rovingFocus !== undefined ? { rovingFocus } : {}),
-      ...(dir !== undefined ? { dir } : {}),
-    };
-  }
-
-  const defaultValue = root.getAttribute("data-default-value");
-  return {
-    ...(type !== undefined ? { type } : {}),
-    ...(defaultValue !== null ? { defaultValue } : {}),
-    ...(deselectable !== undefined ? { deselectable } : {}),
+  const base = {
     ...(disabled !== undefined ? { disabled } : {}),
     ...(orientation !== undefined ? { orientation } : {}),
     ...(wrap !== undefined ? { wrap } : {}),
     ...(rovingFocus !== undefined ? { rovingFocus } : {}),
     ...(dir !== undefined ? { dir } : {}),
+    ...readAriaAttrs(root),
+  };
+
+  if (type === "multiple") {
+    const defaultValue = sameType
+      ? parseListAttr(root, "data-default-value")
+      : undefined;
+    return {
+      type: "multiple",
+      ...(defaultValue !== undefined ? { defaultValue } : {}),
+      ...base,
+    };
+  }
+
+  const defaultValue = sameType
+    ? root.getAttribute("data-default-value")
+    : null;
+  return {
+    ...(type !== undefined ? { type } : {}),
+    ...(defaultValue !== null ? { defaultValue } : {}),
+    ...(deselectable !== undefined ? { deselectable } : {}),
+    ...base,
   };
 }
 
@@ -91,10 +105,11 @@ export function initToggleGroup(
   root: HTMLElement,
   options: ToggleGroupOptions = {},
 ): ToggleGroupInstance {
-  const controller = createToggleGroupController({
-    ...readDeclarativeOptions(root),
+  let currentOptions = {
+    ...readDeclarativeOptions(root, options.type),
     ...options,
-  } as ToggleGroupOptions);
+  } as ToggleGroupOptions;
+  const controller = createToggleGroupController(currentOptions);
 
   const getOwnedItems = (): HTMLButtonElement[] =>
     Array.from(root.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)).filter(
@@ -149,7 +164,11 @@ export function initToggleGroup(
     },
     update(nextOptions) {
       if (destroyed) return;
-      controller.sync(nextOptions);
+      currentOptions = {
+        ...currentOptions,
+        ...nextOptions,
+      } as ToggleGroupOptions;
+      controller.sync(currentOptions);
       syncDom();
       attachHandle.refresh();
     },

@@ -5,6 +5,7 @@ import {
   multipleValuesEqual,
   nextMultipleToggleValue,
   nextSingleToggleValue,
+  normalizeMultipleValues,
 } from "./value.js";
 
 export type ToggleGroupEvent =
@@ -94,7 +95,9 @@ export function toggleGroupReducer(
 
     case "SET_VALUE": {
       if (resolved.type === "multiple") {
-        const next = Array.isArray(event.value) ? event.value : [];
+        const next = Array.isArray(event.value)
+          ? normalizeMultipleValues(event.value)
+          : [];
         return multipleValuesEqual(next, state.multipleValue)
           ? state
           : { ...state, multipleValue: next };

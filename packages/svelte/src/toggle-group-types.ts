@@ -4,14 +4,9 @@ import type { RovingDirection } from "@zealakit/ui-engine/keyboard";
 import type {
   ToggleGroupAnnounce,
   ToggleGroupOrientation,
-  ToggleGroupType,
 } from "@zealakit/toggle";
 
-export type ToggleGroupProps = {
-  type?: ToggleGroupType;
-  value?: string | null | string[];
-  defaultValue?: string | null | string[];
-  deselectable?: boolean;
+type ToggleGroupBaseProps = {
   disabled?: boolean;
   orientation?: ToggleGroupOrientation;
   dir?: RovingDirection;
@@ -20,10 +15,29 @@ export type ToggleGroupProps = {
   id?: string;
   announce?: ToggleGroupAnnounce;
   announcePoliteness?: Politeness;
-  onValueChange?: (value: never) => void;
   children?: Snippet;
   [key: string]: unknown;
 };
+
+export type ToggleGroupSingleProps = ToggleGroupBaseProps & {
+  type?: "single";
+  value?: string | null;
+  defaultValue?: string | null;
+  deselectable?: boolean;
+  onValueChange?: (value: string | null) => void;
+};
+
+export type ToggleGroupMultipleProps = ToggleGroupBaseProps & {
+  type: "multiple";
+  value?: string[];
+  defaultValue?: string[];
+  deselectable?: never;
+  onValueChange?: (value: string[]) => void;
+};
+
+export type ToggleGroupProps =
+  | ToggleGroupSingleProps
+  | ToggleGroupMultipleProps;
 
 export type ToggleGroupItemProps = {
   value: string;

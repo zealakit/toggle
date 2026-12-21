@@ -1,3 +1,5 @@
+"use client";
+
 import {
   useEffect,
   useLayoutEffect,
@@ -82,10 +84,21 @@ export function useSwitch(options: SwitchOptions = {}): UseSwitchReturn {
   }, [controller, hasFormControl]);
 
   const rawInputProps = controller.getSwitchInputProps();
-  const thumbKey = JSON.stringify(controller.getSwitchThumbProps());
-  const thumbProps = useMemo(
-    () => JSON.parse(thumbKey) as Record<string, unknown>,
-    [thumbKey],
+  const r = controller.getResolved();
+  const thumbInvalid = state.invalid || state.invalidProp;
+  const thumbProps = useMemo<Record<string, unknown>>(
+    () => controller.getSwitchThumbProps(),
+    // oxlint-disable-next-line react/exhaustive-deps -- keyed on all inputs read by getSwitchThumbProps
+    [
+      controller,
+      state.checked,
+      state.hovered,
+      state.pressed,
+      thumbInvalid,
+      r.disabled,
+      r.readOnly,
+      r.required,
+    ],
   );
 
   return {

@@ -90,9 +90,7 @@ export const ToggleGroup = defineComponent({
         return {
           ...common,
           type: "multiple",
-          ...(isControlled()
-            ? { value: (props.value as string[] | undefined) ?? [] }
-            : {}),
+          ...(isControlled() ? { value: props.value as string[] } : {}),
           ...(props.defaultValue !== undefined
             ? { defaultValue: props.defaultValue as string[] }
             : {}),
@@ -167,6 +165,7 @@ export const ToggleGroup = defineComponent({
           scheduleRefresh();
         }
       },
+      { deep: true },
     );
 
     onMounted(() => {
